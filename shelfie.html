@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>shelfie</title>
+<meta name="description" content="A social network shaped like a room. Put the things you love on a shelf." />
+<style>
+/* ============================================================
+   shelfie
+   Single file. No dependencies, no build step.
+   Two theme axes: light (time and weather) and room (decor).
+   ============================================================ */
+:root{
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Hoefler Text",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pad:clamp(16px,4vw,52px);
+  --shell:1440px;
+  --win-w:clamp(184px,20vw,300px);
+  --win-h:clamp(150px,16vw,242px);
+  --win-r:calc(var(--win-w)/2) calc(var(--win-w)/2) 6px 6px;
+  --obj:76px;--disc:80px;--book-w:44px;--book-h:98px;--frame:66px;
+  --gap:clamp(20px,2.6vw,42px);
+  --sky-dur:1.4s;
+
+  /* default skies, rooms may override */
+  --sky-day:linear-gradient(180deg,#8fc4e8 0%,#bfdcf0 52%,#e9e3cf 100%);
+  --sky-golden:linear-gradient(180deg,#5f7fb0 0%,#d98f63 44%,#f6c07a 72%,#fbe2ac 100%);
+  --sky-over:linear-gradient(180deg,#67707a 0%,#8a929a 52%,#a8adad 100%);
+  --sky-night:linear-gradient(180deg,#0f1830 0%,#1c2747 58%,#2f3253 100%);
+  --hill-a:#9db08a;--hill-b:#89a07b;
+}
+@media (min-width:900px){
+  :root{--obj:88px;--disc:94px;--book-w:50px;--book-h:114px;--frame:76px;}
+}
+
+/* ---------- light axis: picks the lite or dark material set ---------- */
+.t-day,.t-golden,.t-over{
+  --wall-a:var(--wall-a-l);--wall-b:var(--wall-b-l);--wall-c:var(--wall-c-l);
+  --wood-hi:var(--wood-hi-l);--wood-top:var(--wood-top-l);--wood-face:var(--wood-face-l);--wood-edge:var(--wood-edge-l);
+  --wood-grain:rgba(72,42,14,.14);
+  --niche:var(--niche-l);--niche-2:var(--niche2-l);
+  --accent:var(--accent-l);--frame-c:var(--frame-l);
+  --text:var(--text-l,#33291f);--text-2:var(--text2-l,#6f6151);--text-3:var(--text3-l,#9b8b78);
+  --panel:var(--panel-l,rgba(255,252,244,.72));--panel-2:var(--panel2-l,rgba(255,252,244,.46));
+  --panel-line:var(--line-l,rgba(90,70,45,.16));
+  --ink-btn:var(--ink-l,#3a2c1e);
+  --accent-soft:rgba(0,0,0,.06);
+}
+.t-night{
+  --wall-a:var(--wall-a-d);--wall-b:var(--wall-b-d);--wall-c:var(--wall-c-d);
+  --wood-hi:var(--wood-hi-d);--wood-top:var(--wood-top-d);--wood-face:var(--wood-face-d);--wood-edge:var(--wood-edge-d);
+  --wood-grain:rgba(0,0,0,.26);
+  --niche:var(--niche-d);--niche-2:var(--niche2-d);
+  --accent:var(--accent-d);--frame-c:var(--frame-d);
+  --text:var(--text-d,#f2e8dc);--text-2:var(--text2-d,#b6a698);--text-3:var(--text3-d,#8a7a6d);
+  --panel:var(--panel-d,rgba(52,42,38,.5));--panel-2:var(--panel2-d,rgba(52,42,38,.32));
+  --panel-line:var(--line-d,rgba(255,232,200,.12));
+  --ink-btn:var(--ink-d,#f2e8dc);
+  --accent-soft:rgba(255,255,255,.08);
+}
+.t-day{--sky:var(--sky-day);--lamp:#c98a2c;--lamp-glow:rgba(255,196,102,0);--pool:0;}
+.t-golden{--sky:var(--sky-golden);--lamp:#e0a04a;--lamp-glow:rgba(255,190,110,.3);--pool:.4;}
+.t-over{--sky:var(--sky-over);--lamp:#dda757;--lamp-glow:rgba(255,196,120,.4);--pool:.62;}
+.t-night{--sky:var(--sky-night);--lamp:#ffc46a;--lamp-glow:rgba(255,196,102,.5);--pool:.9;}
+.p-snow.t-over{--sky:linear-gradient(180deg,#8b97a6 0%,#b3bdc7 54%,#d5dbe0 100%);}
+
+/* ---------- room axis: materials and decor ---------- */
+.r-home{
+  --wall-a-l:#e6dfcb;--wall-b-l:#d9d0b8;--wall-c-l:#cfc4a9;
+  --wall-a-d:#241d1e;--wall-b-d:#1b1516;--wall-c-d:#151011;
+  --wood-hi-l:#e0b378;--wood-top-l:#c9944f;--wood-face-l:#a97236;--wood-edge-l:#7d5023;
+  --wood-hi-d:#9a6f3e;--wood-top-d:#7f5629;--wood-face-d:#62401f;--wood-edge-d:#3f2712;
+  --niche-l:#efe9db;--niche2-l:#e2d9c6;--niche-d:#2a2220;--niche2-d:#1f1917;
+  --accent-l:#a2452f;--accent-d:#e07a5f;--frame-l:#f7f1e3;--frame-d:#4a3b33;
+  --wallpaper:repeating-linear-gradient(92deg,rgba(0,0,0,.022) 0 1px,transparent 1px 34px);
+}
+.r-cafe{
+  --wall-a-l:#e7e4d6;--wall-b-l:#d8d5c4;--wall-c-l:#c5c3b1;
+  --wall-a-d:#23211d;--wall-b-d:#1a1917;--wall-c-d:#141312;
+  --wood-hi-l:#c39257;--wood-top-l:#9d6a31;--wood-face-l:#784b1e;--wood-edge-l:#4f3011;
+  --wood-hi-d:#87613a;--wood-top-d:#664423;--wood-face-d:#4b3016;--wood-edge-d:#2e1c09;
+  --niche-l:#f2eee1;--niche2-l:#e4e0d1;--niche-d:#272421;--niche2-d:#1d1b18;
+  --accent-l:#37705a;--accent-d:#7fc0a0;--frame-l:#f4efe2;--frame-d:#3d3630;
+  --text-l:#2f2e26;--text2-l:#63614f;
+  --wallpaper:repeating-linear-gradient(0deg,rgba(0,0,0,.02) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(0,0,0,.02) 0 1px,transparent 1px 40px);
+}
+.r-bedroom{
+  --wall-a-l:#efe6e8;--wall-b-l:#e1d6da;--wall-c-l:#d0c2c9;
+  --wall-a-d:#251e27;--wall-b-d:#1b151d;--wall-c-d:#141018;
+  --wood-hi-l:#f2e7d7;--wood-top-l:#ddcbb6;--wood-face-l:#c2ac93;--wood-edge-l:#9b8570;
+  --wood-hi-d:#a3907c;--wood-top-d:#8a7461;--wood-face-d:#6b5849;--wood-edge-d:#463a31;
+  --niche-l:#fbf5f4;--niche2-l:#ece2e2;--niche-d:#2b2429;--niche2-d:#1f191f;
+  --accent-l:#a35a72;--accent-d:#e79ab0;--frame-l:#fbf5f3;--frame-d:#4a3d44;
+  --text-l:#372b31;--text2-l:#726069;
+  --wallpaper:repeating-linear-gradient(92deg,rgba(255,255,255,.16) 0 3px,transparent 3px 26px);
+}
+.r-western{
+  --wall-a-l:#ddc7a4;--wall-b-l:#cbb28c;--wall-c-l:#b59a72;
+  --wall-a-d:#251d15;--wall-b-d:#1a140f;--wall-c-d:#130f0b;
+  --wood-hi-l:#cf9f61;--wood-top-l:#a5763c;--wood-face-l:#7f5527;--wood-edge-l:#563716;
+  --wood-hi-d:#8a6338;--wood-top-d:#6b4823;--wood-face-d:#4e3216;--wood-edge-d:#33200c;
+  --niche-l:#ecdcbc;--niche2-l:#dcc9a4;--niche-d:#2a2016;--niche2-d:#1e160f;
+  --accent-l:#9c3f2c;--accent-d:#dd7a55;--frame-l:#e9d7b4;--frame-d:#45332a;
+  --text-l:#3a2a19;--text2-l:#7a6144;
+  --wallpaper:repeating-linear-gradient(90deg,rgba(0,0,0,.11) 0 2px,rgba(255,255,255,.05) 2px 4px,transparent 4px 46px);
+  --sky-day:linear-gradient(180deg,#7fb6dd 0%,#c7dcea 48%,#f0dfc0 100%);
+  --sky-golden:linear-gradient(180deg,#6b6ea8 0%,#d97f4e 42%,#f2ab5c 70%,#f7d79b 100%);
+  --hill-a:#a5763f;--hill-b:#7d5228;
+}
+.r-space{
+  --wall-a-l:#d2d7db;--wall-b-l:#bfc5ca;--wall-c-l:#aab1b7;
+  --wall-a-d:#1b1e22;--wall-b-d:#14171a;--wall-c-d:#0e1013;
+  --wood-hi-l:#e2e7eb;--wood-top-l:#bcc3c9;--wood-face-l:#959da4;--wood-edge-l:#6d747a;
+  --wood-hi-d:#8b939a;--wood-top-d:#6c747b;--wood-face-d:#4e565d;--wood-edge-d:#333a40;
+  --niche-l:#e7ecef;--niche2-l:#d6dcdf;--niche-d:#20242a;--niche2-d:#171a1f;
+  --accent-l:#3f74b8;--accent-d:#82b8ff;--frame-l:#d7dde1;--frame-d:#2a2f34;
+  --text-l:#242a2f;--text2-l:#5b646c;--text3-l:#8d959c;
+  --text-d:#e7edf3;--text2-d:#a3aeb8;--text3-d:#78838d;
+  --panel-l:rgba(250,252,253,.72);--panel2-l:rgba(250,252,253,.46);--line-l:rgba(40,55,70,.16);
+  --panel-d:rgba(44,52,60,.5);--panel2-d:rgba(44,52,60,.32);--line-d:rgba(200,225,255,.14);
+  --ink-l:#22282e;--ink-d:#e7edf3;
+  --wallpaper:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 90px);
+  --win-r:50%;
+  --sky-day:radial-gradient(120% 90% at 22% 16%,#2a3a5c 0%,#141c33 44%,#080b16 100%);
+  --sky-golden:radial-gradient(120% 90% at 22% 16%,#3a3560 0%,#191531 44%,#0a0714 100%);
+  --sky-over:radial-gradient(120% 90% at 22% 16%,#2b3040 0%,#151824 44%,#080a10 100%);
+  --sky-night:radial-gradient(120% 90% at 22% 16%,#1b2647 0%,#0d1327 44%,#04060d 100%);
+}
+.r-space .win{height:var(--win-w);}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+#root{min-height:100vh;min-height:100dvh;position:relative;overflow-x:hidden;color:var(--text);
+  background:
+    radial-gradient(120% 60% at 50% 0%,var(--wall-a),transparent 62%),
+    radial-gradient(90% 50% at 50% 106%,var(--wall-c),transparent 60%),
+    var(--wallpaper),
+    var(--wall-b);
+  transition:background 1.1s ease;}
+img{max-width:100%;}
+.shell{max-width:var(--shell);margin:0 auto;padding:0 var(--pad);}
+.hidden{display:none!important;}
+
+/* whole-room light washes */
+.wash{position:fixed;inset:0;pointer-events:none;z-index:2;transition:opacity 1.1s ease;}
+.wash-warm{background:linear-gradient(180deg,rgba(255,168,92,.5),rgba(255,120,60,.28));mix-blend-mode:soft-light;opacity:0;}
+.wash-cool{background:linear-gradient(180deg,rgba(120,150,180,.4),rgba(90,110,140,.3));mix-blend-mode:soft-light;opacity:0;}
+.t-golden .wash-warm{opacity:.9;}
+.t-over .wash-cool{opacity:.85;}
+.p-snow .wash-cool{opacity:1;}
+
+/* header */
+.topbar{position:sticky;top:0;z-index:34;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--panel-line);transition:background 1.1s ease,border-color 1.1s ease;}
+.bar-in{max-width:var(--shell);margin:0 auto;min-height:58px;display:flex;align-items:center;gap:14px;padding:9px var(--pad);}
+.wordmark{font-family:var(--serif);font-size:clamp(21px,2.2vw,27px);letter-spacing:-.4px;font-weight:600;flex:0 0 auto;}
+.spacer{margin-left:auto;}
+.topnav{display:none;gap:4px;}
+.topnav button{border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:600;color:var(--text-2);padding:9px 14px;border-radius:11px;cursor:pointer;transition:.16s;}
+.topnav button:hover{color:var(--text);background:var(--panel-2);}
+.topnav button.active{color:var(--text);background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--panel-line);}
+.tstack{display:flex;flex-direction:column;gap:5px;flex:0 0 auto;}
+.tbar{display:flex;gap:2px;border:1px solid var(--panel-line);background:var(--panel-2);border-radius:999px;padding:3px;transition:background 1.1s ease;}
+.tbtn{width:30px;height:25px;border:0;border-radius:999px;background:transparent;color:var(--text-3);cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s;}
+.tbtn:hover{color:var(--text);}
+.tbtn svg{width:15px;height:15px;}
+.tbtn.on{background:var(--lamp);color:#3a2c1e;box-shadow:0 1px 4px rgba(0,0,0,.22),0 0 12px -2px var(--lamp-glow);}
+.tbtn.auto{width:34px;border-left:1px solid var(--panel-line);border-radius:0 999px 999px 0;}
+.tbtn.auto.on{background:var(--accent);color:#fff;}
+.tbtn.busy{opacity:.5;}
+.tbar.rooms .tbtn.on{background:var(--ink-btn);color:var(--wall-a);}
+.top-portrait{cursor:pointer;flex:0 0 auto;}
+@media (min-width:900px){ .topnav{display:flex;} }
+
+main{position:relative;z-index:3;padding-bottom:130px;}
+@media (min-width:900px){ main{padding-bottom:60px;} }
+
+/* ---------- wall scene ---------- */
+.wall{position:relative;height:clamp(232px,27vw,352px);overflow:hidden;}
+.lightpool{position:absolute;top:0;width:min(38vw,340px);height:100%;pointer-events:none;opacity:var(--pool);transition:opacity 1.1s ease;
+  background:radial-gradient(58% 44% at 50% 34%,rgba(255,198,120,.5),transparent 72%);}
+.lightpool.l{left:calc(var(--pad) - min(19vw,170px));}
+.lightpool.r{right:calc(var(--pad) - min(19vw,170px));}
+.r-space .lightpool{background:radial-gradient(58% 44% at 50% 34%,rgba(150,200,255,.4),transparent 72%);}
+
+.win{position:absolute;left:50%;top:clamp(20px,3vw,44px);transform:translateX(-50%);width:var(--win-w);height:var(--win-h);
+  border-radius:var(--win-r);border:9px solid var(--frame-c);overflow:hidden;
+  box-shadow:0 20px 40px -20px rgba(30,18,6,.6),inset 0 0 0 1px rgba(0,0,0,.1);transition:border-color 1.1s ease;}
+.r-western .win{border-radius:4px;border-width:10px;}
+.sky{position:absolute;inset:0;background:var(--sky);transition:background var(--sky-dur) ease;}
+.sky-cover{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;background:linear-gradient(180deg,rgba(60,66,74,.82),rgba(90,96,104,.6));}
+.p-rain.t-night .sky-cover,.p-snow.t-night .sky-cover{opacity:.85;}
+.hills{position:absolute;left:-10%;right:-10%;bottom:0;height:26%;transition:background var(--sky-dur) ease;
+  background:radial-gradient(60% 130% at 22% 100%,var(--hill-a) 0 60%,transparent 62%),radial-gradient(64% 150% at 76% 100%,var(--hill-b) 0 60%,transparent 62%);}
+.r-western .hills{height:22%;
+  background:linear-gradient(180deg,transparent 0 22%,var(--hill-a) 22% 100%) 0 0/34% 100% no-repeat,
+             linear-gradient(180deg,transparent 0 46%,var(--hill-b) 46% 100%) 52% 0/40% 100% no-repeat,
+             linear-gradient(180deg,transparent 0 70%,var(--hill-a) 70% 100%) 0 0/100% 100% no-repeat;}
+.p-snow .hills{--hill-a:#e6edf2;--hill-b:#d3dde5;}
+.r-space .hills{height:34%;left:-24%;right:-24%;border-radius:50% 50% 0 0;
+  background:radial-gradient(100% 150% at 50% 100%,#3d5a7a 0 62%,#22384f 62% 76%,transparent 78%);
+  box-shadow:inset 0 3px 14px rgba(160,210,255,.35);}
+
+/* sun and moon, positioned by the sky clock in js */
+.sun,.moon{position:absolute;left:50%;top:50%;width:clamp(36px,4.2vw,54px);height:clamp(36px,4.2vw,54px);border-radius:50%;
+  transform:translate(-50%,-50%);will-change:left,top,opacity;}
+.moon{background:radial-gradient(circle at 62% 34%,#fdfaf0,#dfe2ea 62%,#b9bfd0);box-shadow:0 0 26px 6px rgba(206,216,240,.35);}
+.moon::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 30% 62%,rgba(150,156,175,.5) 0 14%,transparent 15%),radial-gradient(circle at 64% 70%,rgba(150,156,175,.42) 0 9%,transparent 10%),radial-gradient(circle at 58% 30%,rgba(150,156,175,.36) 0 7%,transparent 8%);}
+
+.star{position:absolute;border-radius:50%;background:#fff;opacity:0;transition:opacity 1.5s ease;}
+.t-night .star{opacity:.85;animation:twinkle 3.4s ease-in-out infinite;}
+.r-space .star{opacity:.9;animation:twinkle 3.4s ease-in-out infinite;}
+.p-rain.t-night .star,.p-snow.t-night .star{opacity:0;}
+@keyframes twinkle{0%,100%{opacity:.28;}50%{opacity:.95;}}
+
+.cloud{position:absolute;border-radius:999px;background:rgba(255,255,255,.92);filter:blur(.4px);transition:background var(--sky-dur) ease,opacity var(--sky-dur) ease;}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:999px;background:inherit;}
+.t-golden .cloud{background:rgba(255,215,185,.85);}
+.t-over .cloud{background:rgba(228,232,235,.85);}
+.t-night .cloud{background:rgba(150,160,190,.3);opacity:.7;}
+.p-rain.t-night .cloud,.p-snow.t-night .cloud{background:rgba(120,130,150,.55);opacity:.9;}
+.r-space .cloud{opacity:0;}
+.c1{width:34%;height:10%;top:24%;animation:drift 46s linear infinite;}
+.c1::before{width:44%;height:150%;top:-70%;left:20%;}
+.c1::after{width:30%;height:105%;top:-48%;left:56%;}
+.c2{width:25%;height:8%;top:48%;animation:drift 64s linear infinite;animation-delay:-22s;}
+.c2::before{width:44%;height:150%;top:-62%;left:20%;}
+.c3{width:42%;height:11%;top:66%;animation:drift 82s linear infinite;animation-delay:-46s;opacity:.75;}
+.c3::before{width:38%;height:140%;top:-62%;left:22%;}
+.t-over .c1,.p-snow .c1{top:14%;animation-duration:30s;}
+.t-over .c2,.p-snow .c2{top:30%;animation-duration:38s;}
+.t-over .c3,.p-snow .c3{top:6%;animation-duration:44s;opacity:.95;}
+@keyframes drift{from{transform:translateX(-60%);}to{transform:translateX(240%);}}
+
+.bird{position:absolute;color:#6b6f63;opacity:0;transition:opacity 1s ease;}
+.bird svg{width:13px;height:9px;}
+.t-day .bird,.t-golden .bird{opacity:1;}
+.t-golden .bird{color:#4a3a33;}
+.r-space .bird{opacity:0!important;}
+.b1{top:34%;animation:fly 27s linear infinite;}
+.b2{top:42%;animation:fly 27s linear infinite;animation-delay:-1.6s;}
+@keyframes fly{0%{transform:translateX(-30px) translateY(0);opacity:0;}12%{opacity:.85;}50%{transform:translateX(120px) translateY(-12px);}88%{opacity:.85;}100%{transform:translateX(260px) translateY(6px);opacity:0;}}
+
+/* precipitation */
+.precip{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;}
+.p-rain .precip.rain,.p-snow .precip.snow{opacity:1;}
+.r-space .precip{opacity:0!important;}
+.rain-fall{position:absolute;inset:-20% -20%;opacity:.5;animation:pour .5s linear infinite;
+  background-image:repeating-linear-gradient(74deg,rgba(255,255,255,.5) 0 1px,transparent 1px 9px);}
+@keyframes pour{from{transform:translate(0,0);}to{transform:translate(-9px,32px);}}
+.drop{position:absolute;width:3px;height:9px;border-radius:60%;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.2));box-shadow:0 0 3px rgba(255,255,255,.5);animation:slide 4.4s linear infinite;}
+@keyframes slide{0%{transform:translateY(-16px) scaleY(.7);opacity:0;}12%{opacity:.95;}72%{opacity:.9;}100%{transform:translateY(300px) scaleY(1.5);opacity:0;}}
+.flake{position:absolute;top:-8%;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8);animation:fall linear infinite;}
+@keyframes fall{0%{transform:translate(0,-10px);opacity:0;}10%{opacity:.95;}50%{transform:translate(14px,120px);}100%{transform:translate(-10px,300px);opacity:.2;}}
+
+.dusk{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(255,138,80,.1),rgba(255,150,70,.55) 55%,rgba(255,196,120,.72));}
+.dusk.on{animation:duskpass var(--sky-dur) ease;}
+@keyframes duskpass{0%{opacity:0;}42%{opacity:1;}100%{opacity:0;}}
+
+.sill{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(18px,3vw,40px);width:calc(var(--win-w) + 34px);height:12px;border-radius:3px;
+  background:linear-gradient(180deg,var(--wood-top),var(--wood-face) 55%,var(--wood-edge));
+  box-shadow:0 8px 14px -8px rgba(30,18,6,.7);transition:background 1.1s ease;}
+.sill::after{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:7px;border-radius:6px 6px 2px 2px;
+  background:linear-gradient(180deg,#fff,#e6eef4);opacity:0;transition:opacity 1s ease;}
+.p-snow .sill::after{opacity:1;}
+.sill-plant{position:absolute;left:calc(50% + var(--win-w)/2 - 30px);bottom:calc(clamp(18px,3vw,40px) + 10px);font-size:clamp(22px,2.4vw,30px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));}
+.t-night .sill-plant{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)) brightness(.74);}
+.r-space .sill-plant,.r-western .sill-plant{display:none;}
+
+/* sconces */
+.sconce{position:absolute;top:clamp(34px,4vw,60px);border:0;background:none;padding:0;cursor:pointer;width:56px;}
+.sconce.l{left:var(--pad);} .sconce.r{right:var(--pad);}
+.sconce-plate{width:16px;height:34px;border-radius:8px;background:linear-gradient(180deg,#c9a86a,#8d6c3a);margin:0 auto;box-shadow:0 3px 6px rgba(0,0,0,.3);}
+.sconce-arm{width:5px;height:16px;background:linear-gradient(90deg,#b2914f,#8a6a38);margin:0 auto;}
+.shade{position:relative;width:52px;height:30px;margin:0 auto;border-radius:4px 4px 22px 22px;border:1px solid rgba(80,55,20,.35);
+  background:linear-gradient(180deg,var(--shade-a),var(--shade-b));transition:background 1.1s ease,box-shadow 1.1s ease;}
+.t-day .shade{--shade-a:#e8d9b4;--shade-b:#cdb98c;box-shadow:inset 0 -6px 10px rgba(255,190,110,.3);}
+.t-golden .shade{--shade-a:#f4e2b8;--shade-b:#dcb478;box-shadow:inset 0 -7px 12px rgba(255,180,90,.45),0 0 16px 2px rgba(255,190,110,.3);}
+.t-over .shade{--shade-a:#f7e5bb;--shade-b:#e2b878;box-shadow:inset 0 -8px 13px rgba(255,180,80,.6),0 0 22px 3px rgba(255,190,110,.4);}
+.t-night .shade{--shade-a:#ffe2ab;--shade-b:#f0bf6c;box-shadow:inset 0 -8px 14px rgba(255,180,80,.7),0 0 26px 4px rgba(255,186,92,.5);}
+.bulb{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);width:34px;height:14px;border-radius:50%;opacity:var(--pool);transition:opacity 1.1s ease;
+  background:radial-gradient(50% 90% at 50% 0%,var(--lamp),transparent 72%);}
+.t-over .bulb,.t-night .bulb{animation:flicker 5.5s ease-in-out infinite;}
+@keyframes flicker{0%,100%{opacity:1;}44%{opacity:.86;}61%{opacity:1;}72%{opacity:.92;}}
+.sconce-hint{font-size:10.5px;color:var(--text-3);text-align:center;margin-top:8px;opacity:0;transition:opacity .2s;}
+.sconce:hover .sconce-hint,.sconce:focus-visible .sconce-hint{opacity:1;}
+/* cafe: brass cone */
+.r-cafe .shade{border-radius:2px 2px 26px 26px;width:46px;background:linear-gradient(180deg,#e8c98a,#a97f36);border-color:rgba(60,40,10,.5);}
+.r-cafe .sconce-plate{background:linear-gradient(180deg,#d8b978,#8a6a2e);}
+/* bedroom: paper shade */
+.r-bedroom .shade{border-radius:14px 14px 8px 8px;width:50px;height:32px;border-color:rgba(120,90,90,.3);background:linear-gradient(180deg,#fbeef0,#e9cfd6);}
+.r-bedroom .sconce-plate{background:linear-gradient(180deg,#e3d3cf,#a89490);}
+/* western: lantern */
+.r-western .shade{border-radius:3px;width:34px;height:40px;border:2px solid #4a3319;background:linear-gradient(180deg,#ffe6a8,#e0a544);box-shadow:inset 0 0 10px rgba(255,180,80,.7);}
+.r-western .sconce-arm{height:10px;}
+.r-western .sconce-plate{height:22px;background:linear-gradient(180deg,#6b563a,#3e3020);}
+/* space: led bar */
+.r-space .shade{border-radius:3px;width:64px;height:9px;border:1px solid rgba(160,200,255,.35);background:linear-gradient(180deg,#dff0ff,#9fc8ee);box-shadow:0 0 18px 3px rgba(140,200,255,.45);}
+.r-space .sconce-plate{height:14px;width:26px;border-radius:4px;background:linear-gradient(180deg,#aeb8c0,#6d767e);}
+.r-space .sconce-arm{height:8px;background:#7d868e;}
+.r-space .bulb{background:radial-gradient(50% 90% at 50% 0%,#a9d4ff,transparent 72%);}
+
+/* room decor */
+.decor{position:absolute;inset:0;pointer-events:none;}
+.dc{position:absolute;display:none;}
+.r-bedroom .dc.lights,.r-bedroom .dc.curtain{display:block;}
+.r-cafe .dc.pendant,.r-cafe .dc.board,.r-cafe .dc.wainscot{display:block;}
+.r-western .dc.shutter,.r-western .dc.horseshoe{display:block;}
+.r-space .dc.rivets,.r-space .dc.hatch{display:block;}
+.dc.lights{left:0;right:0;top:8px;height:56px;}
+.dc.lights i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffd489;box-shadow:0 0 8px 2px rgba(255,196,110,.75);}
+.dc.lights .wire{position:absolute;left:0;right:0;top:0;height:56px;border-bottom:1px solid var(--panel-line);border-radius:0 0 50% 50%/0 0 100% 100%;}
+.t-day .dc.lights i{opacity:.45;box-shadow:none;}
+.dc.curtain{top:clamp(16px,2.6vw,40px);width:clamp(34px,4vw,58px);height:calc(var(--win-h) + 34px);border-radius:6px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 3px,rgba(190,160,170,.35) 3px 9px);box-shadow:0 6px 16px -8px rgba(40,20,20,.5);}
+.dc.curtain.l{left:calc(50% - var(--win-w)/2 - clamp(30px,3.4vw,50px));}
+.dc.curtain.r{left:calc(50% + var(--win-w)/2 - clamp(4px,.6vw,8px));}
+.dc.pendant{top:0;width:34px;height:70px;}
+.dc.pendant.a{left:calc(50% - var(--win-w)/2 - 64px);}
+.dc.pendant.b{left:calc(50% + var(--win-w)/2 + 30px);}
+.dc.pendant .cord{position:absolute;left:50%;top:0;width:1px;height:34px;background:var(--text-3);}
+.dc.pendant .cone{position:absolute;left:0;top:34px;width:34px;height:20px;border-radius:2px 2px 18px 18px;background:linear-gradient(180deg,#e6c98d,#a67f36);box-shadow:inset 0 -5px 8px rgba(255,190,110,.6);}
+.dc.pendant .cast{position:absolute;left:-14px;top:52px;width:62px;height:44px;border-radius:50%;background:radial-gradient(50% 60% at 50% 0%,var(--lamp),transparent 72%);opacity:var(--pool);}
+.dc.board{left:var(--pad);bottom:16px;width:clamp(58px,7vw,96px);height:clamp(44px,5vw,68px);border-radius:3px;border:5px solid #8a6a38;background:#2f3a34;
+  box-shadow:0 8px 16px -10px rgba(20,10,0,.7);}
+.dc.board::after{content:"today: oat flat white";position:absolute;inset:6px;color:rgba(255,255,255,.72);font-size:9px;line-height:1.3;font-family:var(--serif);}
+.dc.wainscot{left:0;right:0;bottom:0;height:34px;display:block;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 22px,rgba(0,0,0,.06) 22px 23px),linear-gradient(180deg,rgba(255,255,255,.14),transparent);
+  border-top:1px solid var(--panel-line);}
+.dc.shutter{top:clamp(18px,2.8vw,42px);width:clamp(26px,3vw,44px);height:var(--win-h);border-radius:2px;border:2px solid var(--wood-edge);
+  background:repeating-linear-gradient(0deg,var(--wood-face) 0 5px,var(--wood-top) 5px 7px);box-shadow:0 8px 16px -10px rgba(20,10,0,.7);}
+.dc.shutter.l{left:calc(50% - var(--win-w)/2 - clamp(28px,3.2vw,48px));}
+.dc.shutter.r{left:calc(50% + var(--win-w)/2 + clamp(2px,.4vw,6px));}
+.dc.horseshoe{right:var(--pad);bottom:22px;font-size:clamp(20px,2.2vw,28px);}
+.dc.rivets{left:0;right:0;top:0;bottom:0;
+  background:radial-gradient(circle,rgba(255,255,255,.22) 0 1.5px,transparent 2px) 0 0/44px 44px;opacity:.5;}
+.dc.hatch{left:var(--pad);bottom:14px;width:clamp(50px,6vw,80px);height:clamp(50px,6vw,80px);border-radius:50%;
+  border:3px solid rgba(255,255,255,.14);box-shadow:inset 0 0 0 6px rgba(255,255,255,.05);}
+
+/* sprites */
+.ambience{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+.beam{position:absolute;top:-90px;left:50%;height:170vh;transform-origin:top center;filter:blur(7px);transition:opacity 1.3s ease;
+  background:linear-gradient(180deg,rgba(255,232,175,.5),rgba(255,232,175,.13) 42%,transparent 78%);}
+.beam1{width:min(11vw,120px);transform:translateX(min(-22vw,-150px)) rotate(15deg);}
+.beam2{width:min(7vw,74px);transform:translateX(min(-9vw,-60px)) rotate(19deg);}
+.beam3{width:min(5vw,48px);transform:translateX(min(6vw,50px)) rotate(23deg);opacity:.6;}
+.t-golden .beam{background:linear-gradient(180deg,rgba(255,178,96,.6),rgba(255,178,96,.16) 46%,transparent 80%);}
+.t-golden .beam1{transform:translateX(min(-26vw,-190px)) rotate(26deg);}
+.t-golden .beam2{transform:translateX(min(-11vw,-80px)) rotate(31deg);}
+.t-golden .beam3{transform:translateX(min(7vw,58px)) rotate(36deg);}
+.t-over .beam,.t-night .beam,.r-space .beam{opacity:0;}
+.mote{position:absolute;border-radius:50%;background:rgba(255,250,232,.95);box-shadow:0 0 5px rgba(255,240,190,.9);transition:opacity .8s ease;}
+.t-golden .mote{background:#ffdca4;box-shadow:0 0 7px rgba(255,196,120,.95);}
+.t-night .mote{background:#ffd479;box-shadow:0 0 9px 2px rgba(255,190,90,.75);animation-name:bob,glow!important;}
+.t-over .mote{opacity:0;}
+.r-space .mote{background:#bcd9ff;box-shadow:0 0 8px 2px rgba(150,200,255,.7);}
+@keyframes float{0%{transform:translate(0,0);}50%{transform:translate(26px,-46px);}100%{transform:translate(-14px,-96px);}}
+@keyframes bob{0%{transform:translate(0,0);}33%{transform:translate(30px,-28px);}66%{transform:translate(-22px,-52px);}100%{transform:translate(12px,-84px);}}
+@keyframes glow{0%,100%{opacity:.15;}50%{opacity:1;}}
+
+/* profile */
+.profile{padding:8px 0 4px;position:relative;z-index:3;}
+.profile-top{display:flex;gap:clamp(16px,2vw,28px);align-items:flex-start;}
+.portrait{position:relative;padding:7px;border-radius:4px;flex:0 0 auto;border:0;
+  background:linear-gradient(150deg,var(--wood-top),var(--wood-face) 60%,var(--wood-edge));
+  box-shadow:0 10px 20px -12px rgba(30,18,6,.75),inset 0 1px 0 rgba(255,255,255,.28);
+  transform:rotate(-1.6deg);transition:background 1.1s ease,transform .18s;}
+.portrait.tap{cursor:pointer;}
+.portrait.tap:hover{transform:rotate(-1.6deg) translateY(-2px);}
+.portrait .mat{background:var(--niche);border-radius:2px;padding:5px;transition:background 1.1s ease;}
+.portrait .glass{width:clamp(74px,7vw,104px);height:clamp(74px,7vw,104px);border-radius:2px;display:grid;place-items:center;overflow:hidden;font-size:clamp(32px,3.2vw,44px);
+  background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 46%),var(--pc);}
+.portrait img{width:100%;height:100%;object-fit:cover;display:block;}
+.portrait .hook{position:absolute;top:-9px;left:50%;width:2px;height:9px;background:var(--text-3);transform:translateX(-50%);}
+.cambadge{position:absolute;right:-8px;bottom:-8px;width:28px;height:28px;border-radius:50%;background:var(--ink-btn);color:var(--wall-a);
+  display:grid;place-items:center;border:2px solid var(--wall-b);box-shadow:0 3px 8px rgba(20,10,0,.4);}
+.cambadge svg{width:14px;height:14px;}
+.profile-name{font-family:var(--serif);font-size:clamp(23px,2.6vw,34px);letter-spacing:-.4px;line-height:1.1;}
+.profile-handle{color:var(--text-2);font-size:13.5px;margin-top:5px;}
+.profile-bio{font-family:var(--serif);font-size:clamp(16px,1.4vw,19px);line-height:1.5;margin-top:11px;color:var(--text);max-width:52ch;white-space:pre-wrap;}
+.profile-now{margin-top:12px;font-size:13px;color:var(--text-2);display:flex;gap:8px;align-items:center;}
+.now-dot{width:7px;height:7px;border-radius:50%;background:var(--lamp);box-shadow:0 0 8px var(--lamp-glow);flex:0 0 auto;}
+.tally{font-size:13.5px;color:var(--text-2);margin-top:14px;}
+.tally b{color:var(--text);font-weight:600;}
+.profile-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+
+/* buttons */
+.btn{border:1px solid var(--panel-line);background:var(--panel);padding:10px 15px;border-radius:12px;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;gap:7px;font-family:inherit;transition:background .16s,border-color .16s,transform .05s,color .16s;}
+.btn:hover{background:var(--panel-2);border-color:var(--text-3);}
+.btn:active{transform:scale(.99);}
+.btn-primary{background:var(--ink-btn);border-color:var(--ink-btn);color:var(--wall-a);}
+.btn-primary:hover{filter:brightness(1.14);background:var(--ink-btn);}
+.btn-quiet{background:transparent;border-color:transparent;color:var(--text-2);}
+.btn-quiet:hover{background:var(--panel-2);border-color:transparent;color:var(--text);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn svg{width:16px;height:16px;}
+.icobtn{width:32px;height:32px;border-radius:9px;border:1px solid var(--panel-line);background:var(--panel);color:var(--text-2);cursor:pointer;display:grid;place-items:center;flex:0 0 auto;}
+.icobtn:hover{color:var(--text);background:var(--panel-2);}
+.icobtn:disabled{opacity:.35;cursor:not-allowed;}
+.icobtn svg{width:15px;height:15px;}
+.backbtn{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--text-2);font-size:13.5px;font-weight:600;cursor:pointer;padding:14px 0 0;font-family:inherit;}
+.backbtn:hover{color:var(--text);}
+.backbtn svg{width:17px;height:17px;}
+
+/* shelves */
+.shelf{margin-top:clamp(18px,2.4vw,34px);position:relative;z-index:3;}
+.shelf-head{display:flex;align-items:center;gap:9px;}
+.shelf-name{font-family:var(--serif);font-size:clamp(18px,1.7vw,23px);letter-spacing:-.2px;}
+.shelf-count{font-size:12.5px;color:var(--text-3);}
+.shelf-edit{display:flex;gap:7px;align-items:center;}
+.shelf-edit .input{font-family:var(--serif);font-size:17px;padding:8px 12px;max-width:340px;}
+.shelf-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);}
+.shelf-scroll::-webkit-scrollbar{display:none;}
+.shelf-track{display:inline-flex;align-items:flex-end;gap:var(--gap);min-width:100%;padding:40px 2px 58px;position:relative;}
+.shelf-track::before{content:"";position:absolute;left:14px;right:14px;bottom:26px;height:16px;border-radius:50%;
+  background:radial-gradient(52% 62% at 50% 30%,rgba(40,22,6,.34),transparent 74%);filter:blur(4px);}
+.shelf-track::after{content:"";position:absolute;left:0;right:0;bottom:42px;height:16px;border-radius:2px 2px 6px 6px;
+  background:
+    repeating-linear-gradient(90deg,var(--wood-grain) 0 1px,transparent 1px 7px),
+    repeating-linear-gradient(88deg,rgba(255,255,255,.05) 0 2px,transparent 2px 23px),
+    linear-gradient(180deg,var(--wood-hi) 0 2px,var(--wood-top) 2px 5px,var(--wood-face) 5px 13px,var(--wood-edge) 13px 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset -2px 0 3px rgba(0,0,0,.16),inset 2px 0 3px rgba(0,0,0,.16),0 3px 5px -2px rgba(20,10,0,.4);
+  transition:background 1.1s ease;}
+.r-space .shelf-track::after{border-radius:2px;
+  background:linear-gradient(180deg,var(--wood-hi) 0 2px,var(--wood-top) 2px 6px,var(--wood-face) 6px 12px,var(--wood-edge) 12px 100%);}
+
+/* objects */
+.item{position:relative;flex:0 0 auto;background:none;border:0;cursor:pointer;padding:0;font-family:inherit;display:block;animation:place .45s ease both;}
+@keyframes place{from{opacity:0;transform:translateY(-7px);}to{opacity:1;transform:none;}}
+.thing-wrap{position:relative;display:block;}
+.contact{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:78%;height:9px;border-radius:50%;
+  background:radial-gradient(50% 60% at 50% 40%,rgba(30,16,2,.5),transparent 72%);filter:blur(2px);transition:width .2s,opacity .2s;}
+.item:hover .contact{width:60%;opacity:.6;}
+.thing{position:relative;transition:transform .22s cubic-bezier(.25,.8,.3,1);}
+.item:hover .thing{transform:translateY(-7px);}
+.thing.disc{width:var(--disc);height:var(--disc);border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#2a2422 0 17%,transparent 17.5%),
+    repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.055) 0 1px,transparent 1px 3px),
+    radial-gradient(circle at 34% 28%,#4a423e,#1a1614 72%);
+  box-shadow:0 8px 14px -8px rgba(20,10,0,.8),inset 0 0 0 1px rgba(255,255,255,.08);}
+.disc-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42%;height:42%;border-radius:50%;
+  display:grid;place-items:center;overflow:hidden;background:var(--tint);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);font-size:calc(var(--disc)*.22);}
+.disc-label img{width:100%;height:100%;object-fit:cover;}
+.disc-hole{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7%;height:7%;border-radius:50%;background:var(--niche);z-index:2;}
+.thing.book{width:var(--book-w);height:var(--book-h);border-radius:2px 5px 5px 2px;overflow:hidden;display:grid;place-items:center;
+  background:linear-gradient(90deg,rgba(0,0,0,.22) 0 3px,transparent 3px),linear-gradient(170deg,rgba(0,0,0,.22),rgba(0,0,0,0)),var(--tint);
+  box-shadow:0 8px 14px -8px rgba(20,10,0,.75),inset -3px 0 4px rgba(0,0,0,.18);}
+.book-title{writing-mode:vertical-rl;font-family:var(--serif);font-size:calc(var(--book-w)*.26);color:#2c231a;letter-spacing:.2px;max-height:76%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9;}
+.book-bands{position:absolute;left:0;right:0;top:11%;height:1px;background:rgba(0,0,0,.22);box-shadow:0 4px 0 rgba(0,0,0,.16),0 62px 0 rgba(0,0,0,.16),0 66px 0 rgba(0,0,0,.22);}
+.thing.book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.thing.frame{padding:5px;border-radius:3px;
+  background:linear-gradient(150deg,var(--wood-top),var(--wood-face) 58%,var(--wood-edge));
+  box-shadow:0 9px 15px -9px rgba(20,10,0,.8),inset 0 1px 0 rgba(255,255,255,.3);}
+.thing.frame .fmat{background:var(--niche);padding:4px;border-radius:1px;}
+.thing.frame .fglass{width:var(--frame);height:var(--frame);display:grid;place-items:center;overflow:hidden;background:var(--tint);box-shadow:inset 0 0 12px rgba(0,0,0,.14);font-size:calc(var(--frame)*.47);}
+.thing.frame .fglass img{width:100%;height:100%;object-fit:cover;display:block;}
+.thing.def{width:var(--obj);height:var(--obj);border-radius:13px;display:grid;place-items:center;overflow:hidden;font-size:calc(var(--obj)*.46);
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),var(--tint);
+  border:1px solid rgba(60,40,16,.14);box-shadow:0 9px 15px -9px rgba(20,10,0,.7),inset 0 1px 0 rgba(255,255,255,.5);}
+.thing.def img{width:100%;height:100%;object-fit:cover;}
+.t-night .thing.def,.t-night .thing.frame .fglass,.t-night .disc-label{filter:brightness(.84) saturate(.94);}
+.t-over .thing.def,.t-over .thing.frame .fglass{filter:saturate(.9);}
+.cap{position:absolute;left:50%;bottom:-54px;transform:translateX(-50%);width:calc(var(--obj) + 36px);text-align:center;}
+.cap-t{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.25;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cap-s{font-size:11px;color:var(--text-3);display:block;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.heart{position:absolute;top:-9px;right:-9px;width:27px;height:27px;border-radius:50%;background:var(--panel);backdrop-filter:blur(6px);border:1px solid var(--panel-line);display:grid;place-items:center;cursor:pointer;z-index:3;color:var(--text-3);transition:transform .12s,background .16s,color .16s;}
+.heart:hover{transform:scale(1.1);color:var(--accent);}
+.heart.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.heart svg{width:14px;height:14px;}
+.borrowed{position:absolute;top:-9px;left:-9px;width:23px;height:23px;border-radius:50%;background:var(--panel);border:1px solid var(--panel-line);color:var(--lamp);display:grid;place-items:center;z-index:3;}
+.borrowed svg{width:12px;height:12px;}
+.del{position:absolute;bottom:-8px;right:-10px;background:#a33c2c;color:#fff;border:2px solid var(--wall-b);border-radius:50%;width:23px;height:23px;display:grid;place-items:center;cursor:pointer;z-index:4;}
+.del svg{width:11px;height:11px;}
+.add-thing{width:var(--obj);height:var(--obj);border-radius:13px;border:1.5px dashed var(--text-3);display:grid;place-items:center;color:var(--text-3);transition:color .2s,border-color .2s,transform .22s;}
+.add-thing svg{width:22px;height:22px;}
+.item:hover .add-thing{color:var(--accent);border-color:var(--accent);transform:translateY(-6px);}
+.emptyshelf{font-family:var(--serif);color:var(--text-3);font-size:14.5px;padding:22px 0;}
+
+/* discover, updates */
+.screen-title{padding:clamp(18px,2.4vw,38px) 0 2px;position:relative;z-index:3;}
+.screen-title h1{font-family:var(--serif);font-size:clamp(26px,3vw,40px);letter-spacing:-.5px;margin:0;font-weight:600;}
+.screen-title p{color:var(--text-2);font-size:clamp(14px,1.2vw,16px);line-height:1.55;margin:8px 0 0;max-width:58ch;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(12px,1.4vw,22px);padding:18px 0 0;position:relative;z-index:3;}
+.room-card{background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;padding:12px;cursor:pointer;transition:background .18s,transform .12s,box-shadow .18s;box-shadow:0 12px 26px -22px rgba(30,18,6,.6);}
+.room-card:hover{transform:translateY(-2px);box-shadow:0 18px 30px -20px rgba(30,18,6,.7);}
+.mini{background:var(--niche-2);border-radius:11px;padding:18px 10px 0;overflow:hidden;transition:background 1.1s ease;}
+.mini-track{display:flex;gap:11px;align-items:flex-end;justify-content:center;position:relative;padding-bottom:15px;}
+.mini-track::after{content:"";position:absolute;left:6px;right:6px;bottom:0;height:7px;border-radius:2px;
+  background:linear-gradient(180deg,var(--wood-top),var(--wood-face) 58%,var(--wood-edge));}
+.mini-thing{width:42px;height:42px;border-radius:9px;display:grid;place-items:center;font-size:20px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 60%),var(--tint);box-shadow:0 5px 8px -6px rgba(20,10,0,.7);}
+.mini-thing img{width:100%;height:100%;object-fit:cover;}
+.rc-foot{display:flex;align-items:center;gap:9px;margin-top:13px;padding:0 2px;}
+.rc-av{width:32px;height:32px;border-radius:3px;padding:2px;flex:0 0 auto;background:linear-gradient(150deg,var(--wood-top),var(--wood-edge));}
+.rc-av span{display:grid;place-items:center;width:100%;height:100%;font-size:15px;background:var(--pc);border-radius:1px;overflow:hidden;}
+.rc-av img{width:100%;height:100%;object-fit:cover;}
+.rc-name{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rc-handle{color:var(--text-3);font-size:12px;}
+.rc-bio{font-family:var(--serif);font-size:13.5px;line-height:1.45;color:var(--text-2);margin:10px 2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.rc-meta{display:flex;gap:12px;margin:9px 2px 2px;font-size:12px;color:var(--text-3);}
+.feed{padding:10px 0 0;position:relative;z-index:3;max-width:720px;}
+.feed-item{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--panel-line);}
+.feed-txt{font-size:14px;line-height:1.45;color:var(--text-2);}
+.feed-txt b{color:var(--text);font-weight:600;}
+.when{color:var(--text-3);font-size:12px;margin-top:3px;}
+.follow-tag{color:var(--accent);}
+
+/* sheets */
+.sheet-overlay{position:fixed;inset:0;background:rgba(24,14,4,.5);backdrop-filter:blur(3px);z-index:50;display:flex;justify-content:center;align-items:flex-end;animation:fade .2s ease;}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+.sheet{width:100%;max-width:640px;border-radius:22px 22px 0 0;max-height:92vh;overflow:auto;padding-bottom:30px;
+  background:radial-gradient(120% 60% at 50% 0%,var(--wall-a),transparent 60%),var(--wall-b);
+  border:1px solid var(--panel-line);border-bottom:0;box-shadow:0 -22px 50px -18px rgba(20,10,0,.6);
+  animation:slideup .3s cubic-bezier(.2,.85,.25,1);}
+@keyframes slideup{from{transform:translateY(100%);}to{transform:none;}}
+@media (min-width:760px){
+  .sheet-overlay{align-items:center;padding:24px;}
+  .sheet{border-radius:20px;border-bottom:1px solid var(--panel-line);max-height:88vh;animation:pop .24s cubic-bezier(.2,.85,.25,1);}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985);}to{opacity:1;transform:none;}}
+  .grabber{display:none;}
+}
+.grabber{width:38px;height:5px;border-radius:3px;background:var(--text-3);opacity:.5;margin:10px auto 2px;}
+.sheet-head{padding:16px 22px 18px;display:flex;gap:16px;align-items:flex-start;}
+.sheet-body{padding:0 22px;}
+.xbtn{margin-left:auto;border:1px solid var(--panel-line);background:var(--panel);width:32px;height:32px;border-radius:50%;cursor:pointer;color:var(--text-2);display:grid;place-items:center;flex:0 0 auto;}
+.xbtn:hover{color:var(--text);}
+.xbtn svg{width:15px;height:15px;}
+.sheet-title{font-family:var(--serif);font-size:22px;letter-spacing:-.3px;line-height:1.15;}
+.chipline{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+.cchip{font-size:12px;font-weight:600;border-radius:999px;padding:4px 11px;display:inline-flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--panel-line);color:var(--text-2);}
+.cchip .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;}
+.cchip svg{width:12px;height:12px;}
+.story{font-family:var(--serif);font-size:17px;line-height:1.6;margin:2px 0 0;color:var(--text);white-space:pre-wrap;}
+.row{display:flex;align-items:center;gap:13px;margin-top:20px;padding-top:17px;border-top:1px solid var(--panel-line);flex-wrap:wrap;}
+.admire-btn{border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-family:inherit;font-size:14px;transition:background .16s,color .16s;}
+.admire-btn:hover{background:var(--accent-soft);}
+.admire-btn.on{background:var(--accent);color:#fff;}
+.admire-btn svg{width:15px;height:15px;}
+.muted{color:var(--text-2);font-size:13.5px;}
+.notes{margin-top:20px;padding-top:17px;border-top:1px solid var(--panel-line);}
+.note{background:var(--panel);border:1px solid var(--panel-line);border-radius:13px;padding:11px 14px;margin-top:8px;font-size:14px;line-height:1.45;color:var(--text-2);}
+.note b{color:var(--accent);font-weight:600;}
+.pickshelf{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:14px;}
+
+/* forms */
+.label{font-size:13px;font-weight:700;margin-bottom:9px;display:block;color:var(--text);}
+.input,.textarea{width:100%;border:1px solid var(--panel-line);background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--text);font-family:inherit;transition:border-color .16s,background .16s;}
+.input::placeholder,.textarea::placeholder{color:var(--text-3);}
+.input:focus,.textarea:focus{background:var(--panel-2);border-color:var(--accent);outline:none;}
+.textarea{min-height:86px;resize:vertical;line-height:1.5;font-family:var(--serif);font-size:16px;}
+.prefixed{display:flex;align-items:center;border:1px solid var(--panel-line);background:var(--panel);border-radius:12px;overflow:hidden;}
+.prefixed span{padding:0 2px 0 14px;color:var(--text-3);font-size:15px;}
+.prefixed .input{border:0;background:transparent;padding-left:3px;}
+.prefixed:focus-within{border-color:var(--accent);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{border:1px solid var(--panel-line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600;color:var(--text-2);cursor:pointer;display:inline-flex;gap:7px;align-items:center;font-family:inherit;transition:.15s;}
+.chip:hover{color:var(--text);border-color:var(--text-3);}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--text);}
+.chip .cdot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;}
+.field{margin-top:18px;}
+.count{font-size:11.5px;color:var(--text-3);margin-top:6px;text-align:right;}
+.picker-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.pick-thumb{width:56px;height:56px;border-radius:8px;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;background:var(--panel);border:1px solid var(--panel-line);font-size:10.5px;color:var(--text-3);text-align:center;cursor:pointer;}
+.pick-thumb.round{border-radius:50%;}
+.pick-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.warn{font-size:12.5px;color:var(--accent);width:100%;}
+.swatches{display:flex;gap:9px;flex-wrap:wrap;}
+.swatch{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 2px 4px rgba(255,255,255,.25);}
+.swatch.sel{border-color:var(--text);transform:scale(1.06);}
+.divider{height:1px;background:var(--panel-line);margin:22px 0 4px;}
+
+.hint{margin-top:30px;font-family:var(--serif);color:var(--text-2);font-size:15px;line-height:1.55;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:15px 17px;position:relative;z-index:3;max-width:70ch;}
+.hint b{color:var(--text);font-weight:600;}
+.load{min-height:60vh;display:grid;place-items:center;font-family:var(--serif);color:var(--text-2);font-size:17px;}
+
+/* nav */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:34;background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--panel-line);transition:background 1.1s ease;}
+.bottomnav-in{max-width:520px;margin:0 auto;display:flex;justify-content:space-around;padding:8px 12px calc(9px + env(safe-area-inset-bottom));}
+.navbtn{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--text-3);font-size:11px;font-weight:600;padding:3px 14px;font-family:inherit;transition:color .16s;}
+.navbtn:hover{color:var(--text-2);}
+.navbtn.active{color:var(--text);}
+.navicon{height:24px;display:grid;place-items:center;}
+.navicon svg{width:23px;height:23px;}
+.navbtn.active .navicon{color:var(--accent);}
+@media (min-width:900px){ .bottomnav{display:none;} }
+.fab{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:16px;z-index:33;width:54px;height:54px;border-radius:17px;border:1px solid rgba(60,40,16,.3);color:#fff3dd;display:grid;place-items:center;cursor:pointer;
+  background:linear-gradient(160deg,var(--wood-top),var(--wood-face) 55%,var(--wood-edge));
+  box-shadow:0 12px 24px -10px rgba(20,10,0,.75),inset 0 1px 0 rgba(255,255,255,.32);transition:transform .16s,box-shadow .16s,background 1.1s ease;}
+.fab:hover{transform:translateY(-2px);box-shadow:0 16px 28px -10px rgba(20,10,0,.8),0 0 22px -6px var(--lamp-glow),inset 0 1px 0 rgba(255,255,255,.32);}
+.fab:active{transform:scale(.96);}
+.fab svg{width:25px;height:25px;}
+@media (min-width:900px){ .fab{bottom:28px;right:28px;} }
+.toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink-btn);color:var(--wall-a);padding:11px 18px;border-radius:13px;font-size:14px;font-weight:600;z-index:60;box-shadow:0 14px 34px -12px rgba(20,10,0,.7);animation:toastin .26s ease;max-width:calc(100vw - 32px);text-align:center;}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
+@media (min-width:900px){ .toast{bottom:28px;} }
+
+button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-visible,.chip:focus-visible,.pick-thumb:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+@media (prefers-reduced-motion: reduce){
+  .item,.mote,.cloud,.bird,.bulb,.star,.rain-fall,.drop,.flake,.sheet{animation:none!important;}
+  *{transition-duration:.001ms!important;}
+}
+@media (max-width:420px){
+  .bar-in{gap:8px;padding-left:12px;padding-right:12px;}
+  .tbtn{width:26px;}
+  .tbtn.auto{width:30px;}
+}
+</style>
+</head>
+<body>
+<div id="root" class="t-day r-home">
+  <div class="ambience" id="ambience" aria-hidden="true"></div>
+  <div class="wash wash-warm" aria-hidden="true"></div>
+  <div class="wash wash-cool" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="bar-in">
+      <span class="wordmark">shelfie</span>
+      <nav class="topnav" id="topnav"></nav>
+      <span class="spacer"></span>
+      <div class="tstack">
+        <div class="tbar lights" id="tbarLight" role="group" aria-label="Light and weather"></div>
+        <div class="tbar rooms" id="tbarRoom" role="group" aria-label="Room"></div>
+      </div>
+      <span class="top-portrait" id="topPortrait" title="Your room"></span>
+    </div>
+  </header>
+
+  <main>
+    <div id="scene"></div>
+    <div class="shell" id="content"><div class="load">Opening your room</div></div>
+  </main>
+
+  <button class="fab" id="fab" title="Add a thing" aria-label="Add a thing"></button>
+  <nav class="bottomnav"><div class="bottomnav-in" id="bottomnav"></div></nav>
+  <div id="sheets"></div>
+  <div id="toasts"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- storage ---------------- */
+  var KEY = "shelfie:state:v7";
+  var mem = null;
+  function localGet() {
+    try { var v = window.localStorage.getItem(KEY); return v ? JSON.parse(v) : (mem ? JSON.parse(mem) : null); }
+    catch (e) { return mem ? JSON.parse(mem) : null; }
+  }
+  var store = {
+    get: function () {
+      if (window.storage && window.storage.get) {
+        return Promise.resolve(window.storage.get(KEY))
+          .then(function (r) { return r && r.value ? JSON.parse(r.value) : null; })
+          .catch(function () { return localGet(); });
+      }
+      return Promise.resolve(localGet());
+    },
+    set: function (v) {
+      var s = JSON.stringify(v); mem = s;
+      if (window.storage && window.storage.set) {
+        try { Promise.resolve(window.storage.set(KEY, s)).catch(function () {}); return; } catch (e) {}
+      }
+      try { window.localStorage.setItem(KEY, s); } catch (e) {}
+    }
+  };
+
+  /* ---------------- helpers ---------------- */
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+  function keyOf(r, s, i) { return r + "|" + s + "|" + i; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function rnd(i, salt) { var x = Math.sin((i + 1) * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function frag(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+  function hx(h) { h = h.replace("#", ""); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+  function mixHex(a, b, f) {
+    var A = hx(a), B = hx(b), o = [];
+    for (var i = 0; i < 3; i++) o.push(Math.round(A[i] + (B[i] - A[i]) * f));
+    return "rgb(" + o.join(",") + ")";
+  }
+
+  /* ---------------- icons ---------------- */
+  var ST = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+  var IC = {
+    home: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M4 10.6 12 4l8 6.6"/><path d="M6 9.5V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5"/><path d="M10 20v-5h4v5"/></svg>',
+    door: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M6 20V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v15"/><path d="M4 20h16"/><circle cx="13.6" cy="12.4" r=".9" fill="currentColor" stroke="none"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M5 19c0-7 5-13 14-14 1 9-3 15-10 15-2 0-4-.4-4-1z"/><path d="M9 19c1-4 3-7 7-9"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    back: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M15 5l-7 7 7 7"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    pencil: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M4 20.5h4.2L20 8.7 15.3 4 3.5 15.8V20.5z"/><path d="M13.5 5.8 18.2 10.5"/></svg>',
+    borrow: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M9 7l-5 5 5 5"/><path d="M4 12h11a5 5 0 0 0 5-5"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M4 8.5h3l1.4-2h7.2L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M5 7h14"/><path d="M9 7V4.8h6V7"/><path d="M6.5 7l.8 12.2h9.4L17.5 7"/></svg>',
+    up: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M12 19V6"/><path d="M6.5 11.5 12 6l5.5 5.5"/></svg>',
+    down: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M12 5v13"/><path d="M17.5 12.5 12 18l-5.5-5.5"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" ' + ST + '><circle cx="12" cy="12" r="4"/><path d="M12 3.4v1.8M12 18.8v1.8M3.4 12h1.8M18.8 12h1.8M6 6l1.2 1.2M16.8 16.8 18 18M18 6l-1.2 1.2M7.2 16.8 6 18"/></svg>',
+    sunset: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M4 18h16"/><path d="M7.6 14a4.6 4.6 0 0 1 8.8 0"/><path d="M12 4.6v2.2M5.4 7.4 6.8 8.8M18.6 7.4 17.2 8.8"/></svg>',
+    rain: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M7.5 14a3.7 3.7 0 0 1 .5-7.3 4.7 4.7 0 0 1 8.8 1.2A3.2 3.2 0 0 1 16.4 14z"/><path d="M9 17.4l-.8 2M12.4 17.4l-.8 2M15.8 17.4l-.8 2"/></svg>',
+    snow: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M12 3.5v17"/><path d="M4.6 7.8l14.8 8.4"/><path d="M19.4 7.8 4.6 16.2"/><path d="M12 6.6 9.8 4.9M12 6.6l2.2-1.7M12 17.4l-2.2 1.7M12 17.4l2.2 1.7"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
+    auto: '<svg viewBox="0 0 24 24" ' + ST + '><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.2"/><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4"/></svg>',
+    bird: '<svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8c3 0 4-4 6-4s3 4 6 4"/></svg>',
+    heartOn: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.4S3.6 15.5 2.4 9.6C1.7 6.3 3.8 4 6.5 4c1.9 0 3.3 1.1 4.1 2.4C11.5 5.1 12.9 4 14.8 4c2.7 0 4.8 2.3 4.1 5.6C17.7 15.5 12 20.4 12 20.4z"/></svg>',
+    heartOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20.4S3.6 15.5 2.4 9.6C1.7 6.3 3.8 4 6.5 4c1.9 0 3.3 1.1 4.1 2.4C11.5 5.1 12.9 4 14.8 4c2.7 0 4.8 2.3 4.1 5.6C17.7 15.5 12 20.4 12 20.4z"/></svg>',
+    /* room icons */
+    rHome: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M6 9.8V20h12V9.8"/><path d="M9 20v-6h6v6"/></svg>',
+    rCafe: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M4.5 8h11v5.4a4 4 0 0 1-4 4H8.5a4 4 0 0 1-4-4z"/><path d="M15.5 9.4h2.4a2.1 2.1 0 0 1 0 4.2h-2.4"/><path d="M4 20.4h12"/></svg>',
+    rBed: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M3 19v-7h18v7"/><path d="M3 12V8.5a1 1 0 0 1 1-1h6.5v4.5"/><path d="M13.5 12V7.5H20a1 1 0 0 1 1 1V12"/><path d="M3 19h18"/></svg>',
+    rWest: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M12 3.6 14.1 9h5.6l-4.5 3.5 1.7 5.6L12 14.8l-4.9 3.3 1.7-5.6L4.3 9h5.6z"/></svg>',
+    rSpace: '<svg viewBox="0 0 24 24" ' + ST + '><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="9.4" ry="3.6" transform="rotate(-22 12 12)"/></svg>'
+  };
+
+  /* lights: id is the button, light is the css state, precip is the overlay */
+  var LIGHTS = [
+    { id: "day", label: "Daylight", ic: "sun", light: "day", precip: null, clock: 0.5 },
+    { id: "golden", label: "Golden hour", ic: "sunset", light: "golden", precip: null, clock: 0.9 },
+    { id: "rain", label: "Rainy", ic: "rain", light: "over", precip: "rain", clock: 0.45 },
+    { id: "snow", label: "Snowy", ic: "snow", light: "over", precip: "snow", clock: 0.42 },
+    { id: "night", label: "Night", ic: "moon", light: "night", precip: null, clock: 1.5 }
+  ];
+  var ROOMS = [
+    { id: "home", label: "Cozy room", ic: "rHome" },
+    { id: "cafe", label: "Cafe", ic: "rCafe" },
+    { id: "bedroom", label: "Bedroom", ic: "rBed" },
+    { id: "western", label: "Saloon", ic: "rWest" },
+    { id: "space", label: "Space station", ic: "rSpace" }
+  ];
+  function lightById(id) { for (var i = 0; i < LIGHTS.length; i++) if (LIGHTS[i].id === id) return LIGHTS[i]; return LIGHTS[0]; }
+
+  var CATS = {
+    record: { label: "Record", emoji: "\uD83D\uDCBF", variant: "disc", tint: "#c9b6d8" },
+    book: { label: "Book", emoji: "\uD83D\uDCD6", variant: "book", tint: "#8fb3a6" },
+    photo: { label: "Someone", emoji: "\uD83D\uDDBC\uFE0F", variant: "frame", tint: "#e0b3ad" },
+    memory: { label: "Memory", emoji: "\uD83C\uDF9F\uFE0F", variant: "frame", tint: "#e5c197" },
+    trophy: { label: "Trophy", emoji: "\uD83C\uDFC6", variant: "def", tint: "#dcc582" },
+    plant: { label: "Plant", emoji: "\uD83E\uDEB4", variant: "def", tint: "#a8c193" },
+    game: { label: "Game", emoji: "\uD83C\uDFB2", variant: "def", tint: "#adaacf" },
+    travel: { label: "Travel", emoji: "\uD83E\uDDED", variant: "def", tint: "#9dbcd4" },
+    curio: { label: "Curio", emoji: "\uD83D\uDD2E", variant: "def", tint: "#c4aecf" }
+  };
+  function catOf(c) { return CATS[c] || CATS.curio; }
+  var BACKDROPS = ["#6d7f6a", "#a2725c", "#7a5f86", "#4f6b86", "#55704c", "#a8697a", "#5f6670", "#9c7c3c"];
+
+  /* ---------------- seed rooms ---------------- */
+  var SEED_ROOMS = [
+    {
+      id: "june", owner: "June Park", handle: "junereverb", loc: "San Francisco",
+      color: "#8a4a9e", avatar: "\uD83C\uDFA7", admirers: 214,
+      tagline: "Vinyl, strong tea, and the exact right song for the exact right moment.",
+      now: "relearning the piano, badly and very happily",
+      shelves: [
+        { id: "j1", name: "Now Spinning", items: [
+          { id: "j1a", category: "record", title: "Rumours", subtitle: "Fleetwood Mac, 1977", story: "The one I put on when I need everything to feel a little more golden. Side B, always.", admirers: 61, notes: [{ author: "marcusmakes", text: "Side B is a religious experience. Great shelf." }] },
+          { id: "j1b", category: "record", title: "A Moon Shaped Pool", subtitle: "Radiohead", story: "Bought it the week I moved cities. It still smells faintly of that first apartment.", admirers: 34 },
+          { id: "j1c", category: "record", title: "Blue", subtitle: "Joni Mitchell", story: "My mom's copy. I am not allowed to lose it, so naturally I play it constantly.", admirers: 52 },
+          { id: "j1d", category: "record", title: "Voodoo", subtitle: "D'Angelo, 2000", emoji: "\uD83C\uDFB6", story: "For slow Sundays and cooking far too much food for two people.", admirers: 28 }
+        ]},
+        { id: "j2", name: "The Regulars", items: [
+          { id: "j2a", category: "photo", title: "Mom and me", subtitle: "1998", emoji: "\uD83D\uDC69\uD83C\uDFFB\u200D\uD83E\uDDB3", story: "She taught me that a house isn't finished until there is music in it.", admirers: 44 },
+          { id: "j2b", category: "photo", title: "Dae, my person", emoji: "\uD83E\uDDD1\uD83C\uDFFB", story: "Fourteen years of friendship and one shared record shelf we still argue about.", admirers: 30 },
+          { id: "j2c", category: "photo", title: "Miso", emoji: "\uD83D\uDC08", story: "Sits on the turntable lid. Reviews every album by sleeping through it.", admirers: 71 }
+        ]},
+        { id: "j3", name: "Small Joys", items: [
+          { id: "j3a", category: "curio", title: "The good teacup", emoji: "\uD83C\uDF75", story: "Chipped, perfect, holds exactly one honest cup.", admirers: 19 },
+          { id: "j3b", category: "memory", title: "First show stub", subtitle: "2011", story: "Standing room, terrible sound, best night. I keep it folded in my wallet.", admirers: 22 },
+          { id: "j3c", category: "curio", title: "Pressed camellia", emoji: "\uD83C\uDF38", story: "From the tree outside my first place. It only ever bloomed once.", admirers: 26 }
+        ]}
+      ]
+    },
+    {
+      id: "marcus", owner: "Marcus Webb", handle: "marcusmakes", loc: "Portland, Oregon",
+      color: "#7c5330", avatar: "\uD83E\uDE9A", admirers: 167,
+      tagline: "Dad first. I make things out of wood, and sometimes out of nothing, on weekends.",
+      now: "building a bookshelf that is, ironically, taking forever",
+      shelves: [
+        { id: "m1", name: "The Crew", items: [
+          { id: "m1a", category: "photo", title: "Nora", subtitle: "age 7", emoji: "\uD83D\uDC67\uD83C\uDFFD", story: "Runs the household. Do not question the ruling.", admirers: 40 },
+          { id: "m1b", category: "photo", title: "Theo", subtitle: "age 4", emoji: "\uD83D\uDC66\uD83C\uDFFD", story: "Is fairly sure he is also a dog. We are letting it ride for now.", admirers: 38 },
+          { id: "m1c", category: "photo", title: "Sam", emoji: "\uD83D\uDC69\uD83C\uDFFD", story: "Married up. Everyone agrees on this, including me.", admirers: 55 }
+        ]},
+        { id: "m2", name: "The Workshop", items: [
+          { id: "m2a", category: "curio", title: "Grandpa's hand plane", emoji: "\uD83D\uDEE0\uFE0F", story: "Older than me. Sharper than me. The first tool I ever held.", admirers: 33 },
+          { id: "m2b", category: "trophy", title: "The wobbly first table", emoji: "\uD83E\uDE91", story: "Three legs agree on the height. The fourth one is an artist.", admirers: 47 },
+          { id: "m2c", category: "curio", title: "Safety glasses", emoji: "\uD83E\uDD7D", story: "Scratched to pieces. Kept every eye where it belongs. Worth it.", admirers: 12 }
+        ]},
+        { id: "m3", name: "Won and Kept", items: [
+          { id: "m3a", category: "trophy", title: "First marathon", subtitle: "2019, 4:11", emoji: "\uD83C\uDFC5", story: "Slow. Finished. Cried at mile 24 and then again at the medal.", admirers: 29 },
+          { id: "m3b", category: "trophy", title: "Nora's spelling ribbon", emoji: "\uD83C\uDF97\uFE0F", story: "Her win, my shelf. That is the deal in this house.", admirers: 41 }
+        ]}
+      ]
+    },
+    {
+      id: "priya", owner: "Priya Nair", handle: "priyawanders", loc: "currently Lisbon",
+      color: "#3a76a6", avatar: "\uD83E\uDDED", admirers: 289,
+      tagline: "Thirty-seven countries, forty-one houseplants, and one extremely tired backpack.",
+      now: "keeping a fig tree alive in a rental, against all odds",
+      shelves: [
+        { id: "p1", name: "Where I've Been", items: [
+          { id: "p1a", category: "travel", title: "Shell from Cascais", emoji: "\uD83D\uDC1A", story: "Picked it up the morning I decided to stay another month. Still might.", admirers: 58 },
+          { id: "p1b", category: "travel", title: "Tokyo metro card", emoji: "\uD83D\uDE89", story: "Ran the balance to zero in the best possible way. Keeping it forever.", admirers: 44 },
+          { id: "p1c", category: "travel", title: "Peru bus ticket", emoji: "\uD83C\uDFAB", story: "Fourteen hours, one flat tire, three new friends. Would ride again.", admirers: 33 },
+          { id: "p1d", category: "curio", title: "Sand jar", subtitle: "Zanzibar", emoji: "\uD83C\uDFDD\uFE0F", story: "A spoonful from a beach I will probably never find on a map again.", admirers: 51 }
+        ]},
+        { id: "p2", name: "The Jungle", items: [
+          { id: "p2a", category: "plant", title: "Monty the monstera", emoji: "\uD83E\uDEB4", story: "Moved apartments with me twice. Bigger than some of my furniture now.", admirers: 63, notes: [{ author: "theobuilds", text: "Monty is thriving. Mine would be a sad stick by now." }] },
+          { id: "p2b", category: "plant", title: "Pothos, unkillable", emoji: "\uD83C\uDF3F", story: "I have tried to end it through neglect. It thanks me for the attention.", admirers: 40 },
+          { id: "p2c", category: "plant", title: "The dramatic fern", emoji: "\uD83C\uDF31", story: "Faints if I look at it wrong. We are working on the relationship.", admirers: 37 }
+        ]},
+        { id: "p3", name: "Comfort Objects", items: [
+          { id: "p3a", category: "book", title: "The Dispossessed", subtitle: "Ursula K. Le Guin", story: "Read on six long flights. The spine is basically origami at this point.", admirers: 55 },
+          { id: "p3b", category: "curio", title: "Nani's ring", emoji: "\uD83D\uDC8D", story: "My grandmother's. I don't wear it. I just like knowing it is here.", admirers: 60 }
+        ]}
+      ]
+    },
+    {
+      id: "theo", owner: "Theo Adeyemi", handle: "theobuilds", loc: "Austin, Texas",
+      color: "#5a52b5", avatar: "\uD83C\uDFB2", admirers: 132,
+      tagline: "Software by day, board games by night, dad jokes on a strict twenty-four-hour cycle.",
+      now: "losing a co-op game to my six-year-old and loving every second",
+      shelves: [
+        { id: "t1", name: "On Rotation", items: [
+          { id: "t1a", category: "game", title: "Catan", emoji: "\uD83C\uDFB2", story: "Has ended one friendship and started two relationships at this table.", admirers: 39 },
+          { id: "t1b", category: "game", title: "Codenames", emoji: "\uD83D\uDD75\uFE0F", story: "The great equalizer. My mother-in-law is genuinely terrifying at it.", admirers: 31 },
+          { id: "t1c", category: "game", title: "Chess set", emoji: "\u265F\uFE0F", story: "A hand-me-down. Missing one pawn, replaced by a bottle cap since 2016.", admirers: 27 }
+        ]},
+        { id: "t2", name: "The Team", items: [
+          { id: "t2a", category: "photo", title: "Lena", emoji: "\uD83D\uDC69\uD83C\uDFFE", story: "Reads the rules so that I don't have to. The real MVP of this house.", admirers: 46 },
+          { id: "t2b", category: "photo", title: "Kofi", subtitle: "age 6", emoji: "\uD83D\uDC66\uD83C\uDFFE", story: "Cheats adorably and completely in the open. We allow it. For now.", admirers: 42 },
+          { id: "t2c", category: "photo", title: "Biscuit", emoji: "\uD83D\uDC15", story: "Eats at least one game piece a year. We consider it part of the scoring.", admirers: 58 }
+        ]},
+        { id: "t3", name: "Desk Things", items: [
+          { id: "t3a", category: "curio", title: "The clacky keyboard", emoji: "\u2328\uFE0F", story: "Loud enough that Lena always knows exactly when I am procrastinating.", admirers: 22 },
+          { id: "t3b", category: "curio", title: "Debugging duck", emoji: "\uD83E\uDD86", story: "Has solved more bugs than most of my coworkers. No offense to them.", admirers: 35 },
+          { id: "t3c", category: "curio", title: "Okayest Dad mug", emoji: "\u2615", story: "A gift. Aspirational, honestly. I am working toward it.", admirers: 19 }
+        ]}
+      ]
+    }
+  ];
+  var SEED_ACTIVITY = [
+    { id: "s1", room: "priya", text: "added a shell from Cascais to Where I've Been", when: "2 hours ago" },
+    { id: "s2", room: "june", text: "borrowed The Dispossessed from @priyawanders", when: "4 hours ago" },
+    { id: "s3", room: "marcus", text: "admired five things in @theobuilds's room", when: "6 hours ago" },
+    { id: "s4", room: "june", text: "added Blue by Joni Mitchell to Now Spinning", when: "yesterday" },
+    { id: "s5", room: "priya", text: "started following @marcusmakes", when: "2 days ago" }
+  ];
+
+  function defaultState() {
+    return {
+      light: "day", precip: null, room: "home", auto: false, coords: null,
+      myRoom: {
+        id: "you", owner: "You", handle: "you", loc: "add your city", color: "#6d7f6a",
+        avatar: "\uD83C\uDFE1", img: "", admirers: 3,
+        tagline: "This is your room. Put the things you love where people can see them.",
+        now: "just moved in",
+        shelves: [
+          { id: "y1", name: "Starting Out", items: [
+            { id: "y1a", category: "record", title: "Your first record", subtitle: "open me to write the story", story: "Every shelf starts with one thing that matters. Open me and make me yours.", admirers: 1, borrowedFrom: null },
+            { id: "y1b", category: "book", title: "A book that changed you", story: "The one you press into people's hands. Open this to write why.", admirers: 1, borrowedFrom: null },
+            { id: "y1c", category: "photo", title: "Someone you love", emoji: "\uD83D\uDC9B", story: "Family, a friend, a pet. Add a photo of your people and put them on the shelf.", admirers: 1, borrowedFrom: null }
+          ]},
+          { id: "y2", name: "Someday Shelf", items: [] }
+        ]
+      },
+      admired: {}, notes: {}, follows: [], activity: []
+    };
+  }
+
+  /* ---------------- app state ---------------- */
+  var S = null, view = { name: "myroom" }, editingShelves = false, addingShelf = false;
+  var autoBusy = false, autoNote = "";
+
+  function persist() { store.set(S); }
+  function roomById(id) { if (id === "you") return S.myRoom; for (var i = 0; i < SEED_ROOMS.length; i++) if (SEED_ROOMS[i].id === id) return SEED_ROOMS[i]; return null; }
+  function countItems(r) { return r.shelves.reduce(function (n, s) { return n + s.items.length; }, 0); }
+
+  /* ================= sky clock =================
+     clock runs 0 to 2 and only ever moves forward.
+     0.0 sunrise in the east, 0.5 noon, 1.0 sunset in the west,
+     1.0 moonrise in the east, 1.5 moon high, 2.0 moonset, wraps to 0.
+  ================================================ */
+  var clock = 0.5, animId = null;
+
+  function arcPos(t) {
+    var x = 7 + t * 86;
+    var alt = Math.sin(Math.PI * clamp(t, 0, 1));
+    var y = 84 - alt * 68;
+    return { x: x, y: y, alt: alt };
+  }
+  function edgeFade(t) {
+    if (t < 0 || t > 1) return 0;
+    return clamp(t / 0.05, 0, 1) * clamp((1 - t) / 0.05, 0, 1);
+  }
+  function paintSky() {
+    var sunEl = $("#sunBody"), moonEl = $("#moonBody");
+    if (!sunEl || !moonEl) return;
+    var c = clock, sunT, moonT;
+    if (c < 1) { sunT = c; moonT = (c < 0.5) ? 1.08 : -0.08; }
+    else { moonT = c - 1; sunT = (c < 1.5) ? 1.08 : -0.08; }
+
+    var sp = arcPos(sunT), mp = arcPos(moonT);
+    var hidden = (S && (S.light === "over")) ? 0.1 : 1;
+    if (S && S.room === "space") hidden = hidden * 0.95;
+
+    sunEl.style.left = sp.x + "%"; sunEl.style.top = sp.y + "%";
+    sunEl.style.opacity = (edgeFade(sunT) * hidden).toFixed(3);
+    var warm = Math.pow(clamp(sp.alt, 0, 1), 0.65);
+    var core = mixHex("#ffb347", "#fffdf0", warm);
+    var mid = mixHex("#ff7a2f", "#ffd85e", warm);
+    var deep = mixHex("#e2521f", "#f5b73c", warm);
+    sunEl.style.background = "radial-gradient(circle at 42% 38%," + core + "," + mid + " 56%," + deep + ")";
+    sunEl.style.boxShadow = "0 0 " + (26 + (1 - warm) * 26) + "px " + (8 + (1 - warm) * 12) + "px " +
+      (warm > 0.5 ? "rgba(255,214,110,.5)" : "rgba(255,140,60,.45)");
+    sunEl.style.transform = "translate(-50%,-50%) scale(" + (1 + (1 - warm) * 0.4).toFixed(3) + ")";
+
+    moonEl.style.left = mp.x + "%"; moonEl.style.top = mp.y + "%";
+    moonEl.style.opacity = edgeFade(moonT).toFixed(3);
+    moonEl.style.transform = "translate(-50%,-50%) scale(" + (1 + (1 - Math.pow(clamp(mp.alt, 0, 1), 0.7)) * 0.18).toFixed(3) + ")";
+  }
+  function setClock(v) { clock = ((v % 2) + 2) % 2; paintSky(); }
+
+  function travelTo(target, animate) {
+    target = ((target % 2) + 2) % 2;
+    if (!animate) { setClock(target); return; }
+    var from = clock;
+    var dist = (target - from + 2) % 2;
+    if (dist < 0.005) { setClock(target); return; }
+    var dur = Math.min(3600, 950 + dist * 1500);
+    document.getElementById("root").style.setProperty("--sky-dur", (dur / 1000).toFixed(2) + "s");
+    var dusk = $("#dusk");
+    if (dusk) { dusk.classList.remove("on"); void dusk.offsetWidth; dusk.classList.add("on"); setTimeout(function () { dusk.classList.remove("on"); }, dur + 80); }
+    var t0 = (window.performance || Date).now();
+    if (animId) cancelAnimationFrame(animId);
+    function step(now) {
+      var p = clamp((now - t0) / dur, 0, 1);
+      var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      setClock(from + dist * e);
+      if (p < 1) animId = requestAnimationFrame(step);
+      else animId = null;
+    }
+    animId = requestAnimationFrame(step);
+  }
+
+  /* ---------------- solar times ---------------- */
+  function sunTimes(lat, lon, date) {
+    var rad = Math.PI / 180;
+    var start = Date.UTC(date.getUTCFullYear(), 0, 1);
+    var n = Math.floor((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - start) / 86400000) + 1;
+    var y = 2 * Math.PI / 365 * (n - 1 + 0.5);
+    var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(y) - 0.032077 * Math.sin(y) - 0.014615 * Math.cos(2 * y) - 0.040849 * Math.sin(2 * y));
+    var decl = 0.006918 - 0.399912 * Math.cos(y) + 0.070257 * Math.sin(y) - 0.006758 * Math.cos(2 * y) +
+      0.000907 * Math.sin(2 * y) - 0.002697 * Math.cos(3 * y) + 0.00148 * Math.sin(3 * y);
+    var cosH = Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)) - Math.tan(lat * rad) * Math.tan(decl);
+    if (cosH > 1 || cosH < -1) return null;
+    var ha = Math.acos(cosH) / rad;
+    var off = date.getTimezoneOffset();
+    return { rise: 720 + 4 * (-lon - ha) - eq - off, set: 720 + 4 * (-lon + ha) - eq - off };
+  }
+  function guessLatLon() {
+    if (S && S.coords) return { lat: S.coords.lat, lon: S.coords.lon };
+    var off = new Date().getTimezoneOffset();
+    return { lat: 38, lon: clamp(-off / 4, -180, 180) };
+  }
+  /* returns {clock, light} from the real local time */
+  function timeReading() {
+    var ll = guessLatLon(), now = new Date();
+    var t = sunTimes(ll.lat, ll.lon, now);
+    var mins = now.getHours() * 60 + now.getMinutes();
+    var c;
+    if (!t) {
+      c = mins >= 420 && mins < 1140 ? 0.5 : 1.5;
+    } else if (mins >= t.rise && mins <= t.set) {
+      c = (mins - t.rise) / Math.max(1, t.set - t.rise);
+    } else {
+      var nightLen = 1440 - (t.set - t.rise);
+      var since = mins > t.set ? mins - t.set : mins + 1440 - t.set;
+      c = 1 + clamp(since / Math.max(1, nightLen), 0, 1);
+    }
+    var light = c >= 1 ? "night" : ((c > 0.87 || c < 0.07) ? "golden" : "day");
+    return { clock: clamp(c, 0, 1.999), light: light };
+  }
+
+  /* ---------------- weather ---------------- */
+  function weatherFromCode(c) {
+    if ([71, 73, 75, 77, 85, 86].indexOf(c) >= 0) return "snow";
+    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].indexOf(c) >= 0) return "rain";
+    if ([3, 45, 48].indexOf(c) >= 0) return "cloud";
+    return null;
+  }
+  function codeWord(c) {
+    var m = { 0: "clear", 1: "mostly clear", 2: "partly cloudy", 3: "overcast", 45: "fog", 48: "freezing fog",
+      51: "light drizzle", 53: "drizzle", 55: "heavy drizzle", 56: "freezing drizzle", 57: "freezing drizzle",
+      61: "light rain", 63: "rain", 65: "heavy rain", 66: "freezing rain", 67: "freezing rain",
+      71: "light snow", 73: "snow", 75: "heavy snow", 77: "snow grains", 80: "showers", 81: "showers",
+      82: "heavy showers", 85: "snow showers", 86: "snow showers", 95: "thunderstorm", 96: "thunderstorm", 99: "thunderstorm" };
+    return m[c] || "weather";
+  }
+  function applyReading(reading, animate) {
+    S.light = reading.light; S.precip = reading.precip || null;
+    applyTheme();
+    travelTo(reading.clock, animate);
+  }
+  function autoApply(animate, quiet) {
+    var tr = timeReading();
+    var reading = { clock: tr.clock, light: tr.light, precip: null };
+    if (S.weather) {
+      var w = weatherFromCode(S.weather.code);
+      if (w === "rain" || w === "snow") { reading.precip = w; if (tr.light !== "night") reading.light = "over"; }
+      else if (w === "cloud" && tr.light !== "night") reading.light = "over";
+    }
+    applyReading(reading, animate);
+    autoNote = (S.weather ? codeWord(S.weather.code) + ", " : "") + partOfDay(tr.clock);
+    paintChrome();
+    if (!quiet) toast("Matched your sky: " + autoNote);
+  }
+  function partOfDay(c) {
+    if (c >= 1) return "night";
+    if (c < 0.07) return "sunrise";
+    if (c > 0.87) return "sunset";
+    if (c < 0.4) return "morning";
+    if (c < 0.62) return "midday";
+    return "afternoon";
+  }
+  function fetchWeather(lat, lon) {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&longitude=" + lon.toFixed(2) +
+      "&current=weather_code,is_day&timezone=auto";
+    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.current) throw new Error("shape");
+      return { code: j.current.weather_code, isDay: j.current.is_day, at: Date.now() };
+    });
+  }
+  function runAuto() {
+    if (autoBusy) return;
+    S.auto = true; autoBusy = true; paintChrome();
+    function finish() { autoBusy = false; persist(); paintChrome(); }
+    function withCoords(lat, lon) {
+      S.coords = { lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 };
+      fetchWeather(lat, lon).then(function (w) { S.weather = w; autoApply(true); finish(); })
+        .catch(function () { S.weather = null; autoApply(true); finish(); toast("Weather lookup failed, using your local time"); });
+    }
+    if (S.coords) { withCoords(S.coords.lat, S.coords.lon); return; }
+    if (!navigator.geolocation) { S.weather = null; autoApply(true); finish(); toast("Using your local time"); return; }
+    navigator.geolocation.getCurrentPosition(
+      function (p) { withCoords(p.coords.latitude, p.coords.longitude); },
+      function () { S.weather = null; autoApply(true); finish(); toast("Location off, using your local time"); },
+      { timeout: 9000, maximumAge: 900000 }
+    );
+  }
+
+  /* ---------------- image shrink ---------------- */
+  function shrinkImage(file, max) {
+    max = max || 320;
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("read")); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("decode")); };
+        img.onload = function () {
+          var scale = Math.min(1, max / Math.max(img.width, img.height));
+          var w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+          var c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", 0.76));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function imagePicker(initial, label, round, onChange) {
+    var value = initial || "";
+    var el = frag(
+      '<div class="picker-row"><input type="file" accept="image/*" style="display:none" />' +
+      '<span class="pick-thumb' + (round ? " round" : "") + '" tabindex="0"></span>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button"></button>' +
+      '<button class="btn btn-quiet" type="button">Remove</button></div><div class="warn" hidden></div></div>'
+    );
+    var input = el.querySelector("input"), thumb = el.querySelector(".pick-thumb");
+    var pickBtn = el.querySelectorAll("button")[0], rmBtn = el.querySelectorAll("button")[1], warn = el.querySelector(".warn");
+    function paint() {
+      if (value) { thumb.innerHTML = '<img alt="" src="' + value + '">'; }
+      else { thumb.textContent = "no photo"; }
+      pickBtn.textContent = value ? "Change photo" : (label || "Add a photo");
+      rmBtn.hidden = !value;
+      if (onChange) onChange(value);
+    }
+    function open() { input.click(); }
+    thumb.addEventListener("click", open);
+    thumb.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    pickBtn.addEventListener("click", open);
+    rmBtn.addEventListener("click", function () { value = ""; paint(); });
+    input.addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0]; e.target.value = "";
+      if (!file) return;
+      warn.hidden = true; pickBtn.textContent = "Loading"; pickBtn.disabled = true;
+      shrinkImage(file).then(function (d) { value = d; pickBtn.disabled = false; paint(); })
+        .catch(function () { pickBtn.disabled = false; warn.hidden = false; warn.textContent = "That file would not open. Try a jpg or png."; paint(); });
+    });
+    paint();
+    return { el: el, get: function () { return value; } };
+  }
+
+  /* ---------------- scene ---------------- */
+  var STARS = [], MOTES = [], DROPS = [], FLAKES = [], LIGHTDOTS = [];
+  for (var i = 0; i < 30; i++) STARS.push({ left: 4 + rnd(i, 1) * 92, top: 4 + rnd(i, 2) * 62, delay: rnd(i, 3) * 3.4, size: rnd(i, 4) > 0.78 ? 3 : 2 });
+  for (var j = 0; j < 20; j++) MOTES.push({ left: 3 + rnd(j, 7) * 94, top: 10 + rnd(j, 8) * 80, size: 2 + Math.round(rnd(j, 9) * 3), dur: 15 + rnd(j, 10) * 20, delay: -rnd(j, 11) * 22 });
+  for (var k = 0; k < 9; k++) DROPS.push({ left: 8 + rnd(k, 13) * 84, delay: -rnd(k, 14) * 4.4, dur: 3.4 + rnd(k, 15) * 2.4 });
+  for (var f = 0; f < 16; f++) FLAKES.push({ left: 2 + rnd(f, 17) * 96, size: 3 + Math.round(rnd(f, 18) * 3), delay: -rnd(f, 19) * 9, dur: 6 + rnd(f, 20) * 7 });
+  for (var d = 0; d < 13; d++) LIGHTDOTS.push({ left: 4 + d * 7.6, top: 10 + Math.sin(d / 12 * Math.PI) * 30 });
+
+  var sceneBuilt = false;
+  function buildScene() {
+    if (sceneBuilt) return;
+    var h = '<div class="wall">' +
+      '<span class="lightpool l"></span><span class="lightpool r"></span>' +
+      '<div class="decor">' +
+      '<span class="dc lights"><span class="wire"></span>' +
+      LIGHTDOTS.map(function (p) { return '<i style="left:' + p.left + '%;top:' + p.top + 'px"></i>'; }).join("") + '</span>' +
+      '<span class="dc curtain l"></span><span class="dc curtain r"></span>' +
+      '<span class="dc pendant a"><span class="cord"></span><span class="cone"></span><span class="cast"></span></span>' +
+      '<span class="dc pendant b"><span class="cord"></span><span class="cone"></span><span class="cast"></span></span>' +
+      '<span class="dc board"></span><span class="dc wainscot"></span>' +
+      '<span class="dc shutter l"></span><span class="dc shutter r"></span>' +
+      '<span class="dc horseshoe">\u2645</span>' +
+      '<span class="dc rivets"></span><span class="dc hatch"></span>' +
+      '</div>' +
+      '<button class="sconce l" data-act="light" title="Change the light"><span class="sconce-plate"></span><span class="sconce-arm"></span><span class="shade"><span class="bulb"></span></span><span class="sconce-hint">change the light</span></button>' +
+      '<button class="sconce r" data-act="light" title="Change the light"><span class="sconce-plate"></span><span class="sconce-arm"></span><span class="shade"><span class="bulb"></span></span><span class="sconce-hint">change the light</span></button>' +
+      '<div class="win"><div class="sky"></div>';
+    STARS.forEach(function (s) {
+      h += '<span class="star" style="left:' + s.left + '%;top:' + s.top + '%;width:' + s.size + 'px;height:' + s.size + 'px;animation-delay:' + s.delay + 's"></span>';
+    });
+    h += '<span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>' +
+      '<span class="bird b1">' + IC.bird + '</span><span class="bird b2">' + IC.bird + '</span>' +
+      '<span class="sun" id="sunBody"></span><span class="moon" id="moonBody"></span>' +
+      '<div class="hills"></div><div class="sky-cover"></div>' +
+      '<div class="precip rain"><span class="rain-fall"></span>' +
+      DROPS.map(function (dp) { return '<span class="drop" style="left:' + dp.left + '%;animation-delay:' + dp.delay + 's;animation-duration:' + dp.dur + 's"></span>'; }).join("") +
+      '</div><div class="precip snow">' +
+      FLAKES.map(function (fl) { return '<span class="flake" style="left:' + fl.left + '%;width:' + fl.size + 'px;height:' + fl.size + 'px;animation-delay:' + fl.delay + 's;animation-duration:' + fl.dur + 's"></span>'; }).join("") +
+      '</div><div class="dusk" id="dusk"></div></div>' +
+      '<div class="sill"></div><span class="sill-plant">\uD83E\uDEB4</span></div>';
+    $("#scene").innerHTML = h;
+    sceneBuilt = true;
+    paintSky();
+  }
+  function buildAmbience() {
+    var h = '<span class="beam beam1"></span><span class="beam beam2"></span><span class="beam beam3"></span>';
+    MOTES.forEach(function (m, idx) {
+      h += '<span class="mote" style="left:' + m.left + '%;top:' + m.top + '%;width:' + m.size + 'px;height:' + m.size + 'px;' +
+        'animation:float ' + m.dur + 's linear ' + m.delay + 's infinite, glow ' + (6 + (idx % 5)) + 's ease-in-out infinite"></span>';
+    });
+    $("#ambience").innerHTML = h;
+  }
+
+  /* ---------------- theme ---------------- */
+  function applyTheme() {
+    var cls = "t-" + S.light + " r-" + S.room + (S.precip ? " p-" + S.precip : "");
+    document.getElementById("root").className = cls;
+    paintChrome();
+  }
+  function pickLight(id) {
+    var L = lightById(id);
+    S.auto = false;
+    S.light = L.light; S.precip = L.precip;
+    applyTheme();
+    travelTo(L.clock, true);
+    persist();
+  }
+  function activeLightId() {
+    if (S.precip) return S.precip;
+    if (S.light === "over") return "rain";
+    return S.light === "golden" ? "golden" : (S.light === "night" ? "night" : "day");
+  }
+  function cycleLight() {
+    var cur = activeLightId(), i = 0;
+    LIGHTS.forEach(function (l, n) { if (l.id === cur) i = n; });
+    pickLight(LIGHTS[(i + 1) % LIGHTS.length].id);
+  }
+
+  /* ---------------- chrome ---------------- */
+  var NAV = [
+    { id: "myroom", label: "My room", ic: "home" },
+    { id: "discover", label: "Discover", ic: "door" },
+    { id: "feed", label: "What's new", ic: "leaf" }
+  ];
+  function buildChrome() {
+    $("#tbarLight").innerHTML = LIGHTS.map(function (t) {
+      return '<button class="tbtn" data-light="' + t.id + '" title="' + t.label + '" aria-label="' + t.label + '">' + IC[t.ic] + '</button>';
+    }).join("") + '<button class="tbtn auto" data-auto="1" title="Match my local time and weather" aria-label="Match my sky">' + IC.auto + '</button>';
+    $("#tbarRoom").innerHTML = ROOMS.map(function (r) {
+      return '<button class="tbtn" data-room="' + r.id + '" title="' + r.label + '" aria-label="' + r.label + '">' + IC[r.ic] + '</button>';
+    }).join("");
+    document.querySelectorAll("[data-light]").forEach(function (b) {
+      b.addEventListener("click", function () { pickLight(b.getAttribute("data-light")); });
+    });
+    document.querySelectorAll("[data-room]").forEach(function (b) {
+      b.addEventListener("click", function () { S.room = b.getAttribute("data-room"); applyTheme(); persist(); });
+    });
+    $("[data-auto]").addEventListener("click", function () { runAuto(); });
+
+    $("#topnav").innerHTML = NAV.map(function (n) { return '<button data-view="' + n.id + '">' + n.label + '</button>'; }).join("");
+    $("#bottomnav").innerHTML = NAV.map(function (n) {
+      return '<button class="navbtn" data-view="' + n.id + '"><span class="navicon">' + IC[n.ic] + '</span>' + n.label + '</button>';
+    }).join("");
+    document.querySelectorAll("[data-view]").forEach(function (b) {
+      b.addEventListener("click", function () { go({ name: b.getAttribute("data-view") }); });
+    });
+    $("#fab").innerHTML = IC.plus;
+    $("#fab").addEventListener("click", function () { openAdd(S.myRoom.shelves[0] && S.myRoom.shelves[0].id); });
+    $("#topPortrait").addEventListener("click", function () { go({ name: "myroom" }); });
+  }
+  function paintChrome() {
+    if (!S) return;
+    var act = activeLightId();
+    document.querySelectorAll("[data-light]").forEach(function (b) {
+      var id = b.getAttribute("data-light");
+      var on = id === act || (S.precip && id === S.precip) || (S.light === "night" && id === "night");
+      b.classList.toggle("on", !!on);
+    });
+    document.querySelectorAll("[data-room]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-room") === S.room); });
+    var ab = $("[data-auto]");
+    if (ab) {
+      ab.classList.toggle("on", !!S.auto);
+      ab.classList.toggle("busy", autoBusy);
+      ab.title = autoBusy ? "Checking your sky" : (S.auto && autoNote ? "Matched: " + autoNote : "Match my local time and weather");
+    }
+    var active = view.name === "room" ? "discover" : view.name;
+    document.querySelectorAll("#topnav [data-view]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === active); });
+    document.querySelectorAll("#bottomnav [data-view]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === active); });
+    var r = S.myRoom;
+    $("#topPortrait").innerHTML = '<span class="rc-av" style="width:34px;height:34px"><span style="--pc:' + r.color + '">' +
+      (r.img ? '<img alt="" src="' + r.img + '">' : esc(r.avatar)) + '</span></span>';
+  }
+
+  /* ---------------- markup ---------------- */
+  function thingHTML(item) {
+    var cat = catOf(item.category), glyph = esc(item.emoji || cat.emoji), tint = 'style="--tint:' + cat.tint + '"';
+    if (cat.variant === "disc") {
+      return '<span class="thing disc" ' + tint + '><span class="disc-label">' +
+        (item.img ? '<img alt="" src="' + item.img + '">' : glyph) + '</span><span class="disc-hole"></span></span>';
+    }
+    if (cat.variant === "book") {
+      return '<span class="thing book" ' + tint + '>' +
+        (item.img ? '<img alt="" src="' + item.img + '">' : '<span class="book-bands"></span><span class="book-title">' + esc(item.title) + '</span>') + '</span>';
+    }
+    if (cat.variant === "frame") {
+      return '<span class="thing frame"><span class="fmat"><span class="fglass" ' + tint + '>' +
+        (item.img ? '<img alt="" src="' + item.img + '">' : glyph) + '</span></span></span>';
+    }
+    return '<span class="thing def" ' + tint + '>' + (item.img ? '<img alt="" src="' + item.img + '">' : glyph) + '</span>';
+  }
+  function itemHTML(roomId, shelfId, item, mineRoom) {
+    var k = keyOf(roomId, shelfId, item.id), admired = !!S.admired[k];
+    return '<button class="item" data-act="open" data-room="' + roomId + '" data-shelf="' + shelfId + '" data-item="' + item.id + '">' +
+      '<span class="thing-wrap">' +
+      '<span class="heart' + (admired ? " on" : "") + '" data-act="admire" data-room="' + roomId + '" data-shelf="' + shelfId + '" data-item="' + item.id + '" title="' + (admired ? "You admire this" : "Admire") + '">' +
+      (admired ? IC.heartOn : IC.heartOff) + '</span>' +
+      (item.borrowedFrom ? '<span class="borrowed" title="Borrowed from ' + esc(item.borrowedFrom) + '">' + IC.borrow + '</span>' : "") +
+      (mineRoom && editingShelves ? '<span class="del" data-act="del-item" data-shelf="' + shelfId + '" data-item="' + item.id + '" title="Take it off the shelf">' + IC.x + '</span>' : "") +
+      thingHTML(item) + '<span class="contact"></span></span>' +
+      '<span class="cap"><span class="cap-t">' + esc(item.title) + '</span>' +
+      (item.subtitle ? '<span class="cap-s">' + esc(item.subtitle) + '</span>' : "") + '</span></button>';
+  }
+  function shelfHTML(room, shelf, mine, idx, total) {
+    var head;
+    if (mine && editingShelves) {
+      head = '<div class="shelf-edit">' +
+        '<input class="input" data-act="shelf-name" data-shelf="' + shelf.id + '" value="' + esc(shelf.name) + '" aria-label="Shelf name" />' +
+        '<button class="icobtn" data-act="shelf-move" data-shelf="' + shelf.id + '" data-dir="-1" title="Move up"' + (idx === 0 ? " disabled" : "") + '>' + IC.up + '</button>' +
+        '<button class="icobtn" data-act="shelf-move" data-shelf="' + shelf.id + '" data-dir="1" title="Move down"' + (idx === total - 1 ? " disabled" : "") + '>' + IC.down + '</button>' +
+        '<button class="icobtn" data-act="shelf-del" data-shelf="' + shelf.id + '" title="Take down this shelf" style="color:#a33c2c">' + IC.trash + '</button></div>';
+    } else {
+      head = '<div class="shelf-head"><span class="shelf-name">' + esc(shelf.name) + '</span>' +
+        '<span class="shelf-count">' + (shelf.items.length === 1 ? "1 thing" : shelf.items.length + " things") + '</span></div>';
+    }
+    var items = shelf.items.map(function (it) { return itemHTML(room.id, shelf.id, it, mine); }).join("");
+    if (mine) {
+      items += '<button class="item" data-act="add-here" data-shelf="' + shelf.id + '">' +
+        '<span class="thing-wrap"><span class="thing"><span class="add-thing">' + IC.plus + '</span></span></span>' +
+        '<span class="cap"><span class="cap-t" style="color:var(--text-3)">Add something</span></span></button>';
+    }
+    if (!shelf.items.length && !mine) items += '<div class="emptyshelf">This shelf is waiting for something.</div>';
+    return '<div class="shelf">' + head + '<div class="shelf-scroll"><div class="shelf-track">' + items + '</div></div></div>';
+  }
+  function portraitHTML(room, tappable) {
+    return '<div class="portrait' + (tappable ? " tap" : "") + '"' + (tappable ? ' data-act="edit-profile" title="Edit your profile"' : "") + '>' +
+      '<span class="hook"></span><div class="mat"><div class="glass" style="--pc:' + room.color + '">' +
+      (room.img ? '<img alt="" src="' + room.img + '">' : esc(room.avatar)) + '</div></div>' +
+      (tappable ? '<span class="cambadge">' + IC.camera + '</span>' : "") + '</div>';
+  }
+  function roomHTML(room, mine, withBack) {
+    var following = S.follows.indexOf(room.id) >= 0, h = "";
+    if (withBack) h += '<button class="backbtn" data-act="back">' + IC.back + ' Back to discover</button>';
+    h += '<div class="profile"><div class="profile-top">' + portraitHTML(room, mine) +
+      '<div style="min-width:0"><div class="profile-name">' + esc(room.owner) + '</div>' +
+      '<div class="profile-handle">@' + esc(room.handle) + (room.loc ? ", " + esc(room.loc) : "") + '</div>' +
+      '<div class="tally"><b>' + countItems(room) + '</b> things on <b>' + room.shelves.length + '</b> shelves, <b>' + room.admirers + '</b> admirers</div>' +
+      '</div></div><div class="profile-bio">' + esc(room.tagline) + '</div>' +
+      (room.now ? '<div class="profile-now"><span class="now-dot"></span>Right now: ' + esc(room.now) + '</div>' : "") +
+      '<div class="profile-actions">';
+    if (mine) {
+      h += '<button class="btn" data-act="edit-profile">' + IC.pencil + ' Edit profile</button>' +
+        '<button class="btn" data-act="toggle-shelves">' + (editingShelves ? "Done with shelves" : "Edit shelves") + '</button>' +
+        '<button class="btn btn-primary" data-act="add-here" data-shelf="' + (room.shelves[0] ? room.shelves[0].id : "") + '">' + IC.plus + ' Add a thing</button>';
+    } else {
+      h += '<button class="btn ' + (following ? "" : "btn-primary") + '" data-act="follow" data-room="' + room.id + '">' + (following ? "Following" : "Follow this room") + '</button>';
+    }
+    h += '</div></div>';
+    room.shelves.forEach(function (s, i) { h += shelfHTML(room, s, mine, i, room.shelves.length); });
+    if (mine && editingShelves) {
+      h += '<div style="padding:26px 0 0;position:relative;z-index:3">' + (addingShelf
+        ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+          '<input class="input" id="shelfDraft" style="max-width:260px" placeholder="Shelf name, like Memory Box" />' +
+          '<button class="btn btn-primary" data-act="shelf-add">Put up the shelf</button>' +
+          '<button class="btn btn-quiet" data-act="shelf-add-cancel">Cancel</button></div>'
+        : '<button class="btn" data-act="shelf-add-open">' + IC.plus + ' Put up a new shelf</button>') + '</div>';
+    }
+    if (mine && !editingShelves) {
+      h += '<div class="hint">Tap your portrait to edit your profile, or open any thing to change its story, photo, kind, and shelf. The top row of icons sets the light and weather, the row under it changes the room, and the target button matches your real sky.</div>';
+    }
+    return h;
+  }
+  function roomCardHTML(room) {
+    var preview = [];
+    room.shelves.forEach(function (s) { s.items.forEach(function (it) { if (preview.length < 3) preview.push(it); }); });
+    return '<div class="room-card" data-act="enter" data-room="' + room.id + '">' +
+      '<div class="mini"><div class="mini-track">' +
+      preview.map(function (it) {
+        return '<div class="mini-thing" style="--tint:' + catOf(it.category).tint + '">' +
+          (it.img ? '<img alt="" src="' + it.img + '">' : esc(it.emoji || catOf(it.category).emoji)) + '</div>';
+      }).join("") + '</div></div>' +
+      '<div class="rc-foot"><span class="rc-av"><span style="--pc:' + room.color + '">' +
+      (room.img ? '<img alt="" src="' + room.img + '">' : esc(room.avatar)) + '</span></span>' +
+      '<div style="min-width:0"><div class="rc-name">' + esc(room.owner) + '</div><div class="rc-handle">@' + esc(room.handle) + '</div></div></div>' +
+      '<div class="rc-bio">' + esc(room.tagline) + '</div>' +
+      '<div class="rc-meta"><span>' + countItems(room) + ' things</span><span>' + room.admirers + ' admirers</span></div></div>';
+  }
+
+  /* ---------------- render ---------------- */
+  function go(v) {
+    view = v;
+    if (v.name !== "myroom") editingShelves = false;
+    addingShelf = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    render();
+  }
+  function render() {
+    applyTheme();
+    var showScene = view.name === "myroom" || view.name === "room";
+    if (showScene) { buildScene(); $("#scene").classList.remove("hidden"); paintSky(); }
+    else if (sceneBuilt) { $("#scene").classList.add("hidden"); }
+
+    var c = $("#content"), h = "";
+    if (view.name === "myroom") h = roomHTML(S.myRoom, true, false);
+    else if (view.name === "room") { var r = roomById(view.roomId); h = r ? roomHTML(r, r.id === "you", true) : ""; }
+    else if (view.name === "discover") {
+      h = '<div class="screen-title"><h1>Rooms worth visiting</h1><p>Step into someone\'s room, see what they keep close, and borrow a thing you love onto your own shelf.</p></div>' +
+        '<div class="grid">' + SEED_ROOMS.map(roomCardHTML).join("") + '</div>';
+    } else if (view.name === "feed") {
+      h = '<div class="screen-title"><h1>What\'s new on shelves</h1><p>No endless scroll. Just the small, good updates: a record added, a memory borrowed, a room you now follow.</p></div><div class="feed">' +
+        S.activity.concat(SEED_ACTIVITY).map(function (a) {
+          var rr = roomById(a.room) || S.myRoom;
+          var followed = S.follows.indexOf(a.room) >= 0 && a.room !== "you";
+          return '<div class="feed-item"><span class="rc-av" style="width:38px;height:38px"><span style="--pc:' + rr.color + '">' +
+            (rr.img ? '<img alt="" src="' + rr.img + '">' : esc(rr.avatar)) + '</span></span>' +
+            '<div class="feed-txt"><div><b>' + esc(rr.owner) + '</b> ' + esc(a.text) + '</div>' +
+            '<div class="when">' + esc(a.when) + (followed ? ' <span class="follow-tag">(following)</span>' : "") + '</div></div></div>';
+        }).join("") + '</div>';
+    }
+    c.innerHTML = h;
+    var draft = $("#shelfDraft");
+    if (draft) { draft.focus(); draft.addEventListener("keydown", function (e) { if (e.key === "Enter") addShelf(draft.value); }); }
+    Array.prototype.forEach.call(c.querySelectorAll('[data-act="shelf-name"]'), function (inp) {
+      inp.addEventListener("change", function () { renameShelf(inp.getAttribute("data-shelf"), inp.value); });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") inp.blur(); });
+    });
+  }
+
+  /* ---------------- actions ---------------- */
+  function toast(msg) {
+    var t = frag('<div class="toast">' + esc(msg) + '</div>');
+    $("#toasts").appendChild(t);
+    setTimeout(function () { t.remove(); }, 2800);
+  }
+  function admire(roomId, shelfId, itemId) {
+    var k = keyOf(roomId, shelfId, itemId);
+    if (S.admired[k]) delete S.admired[k]; else S.admired[k] = true;
+    persist();
+  }
+  function addShelf(name) {
+    if (!name || !name.trim()) return;
+    S.myRoom.shelves.push({ id: uid(), name: name.trim(), items: [] });
+    addingShelf = false; persist(); render();
+  }
+  function renameShelf(id, name) {
+    if (!name.trim()) { render(); return; }
+    S.myRoom.shelves.forEach(function (s) { if (s.id === id) s.name = name.trim(); });
+    persist(); render();
+  }
+  function moveShelf(id, dir) {
+    var arr = S.myRoom.shelves, i = -1;
+    arr.forEach(function (s, n) { if (s.id === id) i = n; });
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= arr.length) return;
+    arr.splice(j, 0, arr.splice(i, 1)[0]);
+    persist(); render();
+  }
+  function removeShelf(id) {
+    if (S.myRoom.shelves.length <= 1) { toast("A room needs at least one shelf"); return; }
+    S.myRoom.shelves = S.myRoom.shelves.filter(function (s) { return s.id !== id; });
+    persist(); render(); toast("Shelf taken down");
+  }
+  function deleteItem(shelfId, itemId) {
+    S.myRoom.shelves.forEach(function (s) {
+      if (s.id === shelfId) s.items = s.items.filter(function (x) { return x.id !== itemId; });
+    });
+    persist(); render();
+  }
+  function follow(roomId) {
+    var i = S.follows.indexOf(roomId);
+    if (i >= 0) S.follows.splice(i, 1);
+    else {
+      S.follows.push(roomId);
+      var r = roomById(roomId);
+      S.activity.unshift({ id: uid(), room: "you", text: "started following @" + (r ? r.handle : "someone"), when: "just now" });
+      S.activity = S.activity.slice(0, 50);
+    }
+    persist(); render();
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-act]");
+    if (!t) return;
+    var act = t.getAttribute("data-act");
+    var shelf = t.getAttribute("data-shelf"), item = t.getAttribute("data-item"), room = t.getAttribute("data-room");
+    if (act === "light") { cycleLight(); return; }
+    if (act === "admire") { e.stopPropagation(); admire(room, shelf, item); render(); return; }
+    if (act === "del-item") { e.stopPropagation(); deleteItem(shelf, item); return; }
+    if (act === "open") { openItem(room, shelf, item); return; }
+    if (act === "enter") { go({ name: "room", roomId: room }); return; }
+    if (act === "back") { go({ name: "discover" }); return; }
+    if (act === "follow") { follow(room); return; }
+    if (act === "add-here") { openAdd(shelf); return; }
+    if (act === "edit-profile") { openProfile(); return; }
+    if (act === "toggle-shelves") { editingShelves = !editingShelves; addingShelf = false; render(); return; }
+    if (act === "shelf-add-open") { addingShelf = true; render(); return; }
+    if (act === "shelf-add-cancel") { addingShelf = false; render(); return; }
+    if (act === "shelf-add") { addShelf($("#shelfDraft") ? $("#shelfDraft").value : ""); return; }
+    if (act === "shelf-move") { moveShelf(shelf, parseInt(t.getAttribute("data-dir"), 10)); return; }
+    if (act === "shelf-del") { removeShelf(shelf); return; }
+  });
+
+  /* ---------------- sheets ---------------- */
+  function openSheet(inner) {
+    var overlay = frag('<div class="sheet-overlay"><div class="sheet"><div class="grabber"></div></div></div>');
+    var sheet = overlay.querySelector(".sheet");
+    sheet.appendChild(inner);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+    function onKey(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", onKey);
+    function close() { document.removeEventListener("keydown", onKey); overlay.remove(); }
+    $("#sheets").appendChild(overlay);
+    Array.prototype.forEach.call(overlay.querySelectorAll("[data-close]"), function (b) { b.addEventListener("click", close); });
+    return { overlay: overlay, close: close };
+  }
+  function chipsHTML(entries, selected, attr) {
+    return entries.map(function (en) {
+      return '<button class="chip' + (en.id === selected ? " sel" : "") + '" type="button" data-' + attr + '="' + en.id + '">' +
+        (en.tint ? '<span class="cdot" style="background:' + en.tint + '"></span>' : "") + esc(en.label) + '</button>';
+    }).join("");
+  }
+  function wireChips(root, attr, initial, onPick) {
+    var cur = initial;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-" + attr + "]"), function (b) {
+      b.addEventListener("click", function () {
+        cur = b.getAttribute("data-" + attr);
+        Array.prototype.forEach.call(root.querySelectorAll("[data-" + attr + "]"), function (x) { x.classList.toggle("sel", x === b); });
+        if (onPick) onPick(cur);
+      });
+    });
+    return function () { return cur; };
+  }
+  function catEntries() { return Object.keys(CATS).map(function (k) { return { id: k, label: CATS[k].label, tint: CATS[k].tint }; }); }
+  function shelfEntries() { return S.myRoom.shelves.map(function (s) { return { id: s.id, label: s.name }; }); }
+
+  function openAdd(presetShelf) {
+    var cat = "record";
+    var body = frag(
+      '<div><div class="sheet-head"><span id="prev"></span>' +
+      '<div style="flex:1"><div class="sheet-title">Put something on your shelf</div>' +
+      '<div class="muted" style="margin-top:4px">Pick what it is, then say why it matters.</div></div>' +
+      '<button class="xbtn" data-close>' + IC.x + '</button></div>' +
+      '<div class="sheet-body"><label class="label">What is it?</label><div class="chips" id="cats"></div>' +
+      '<div class="field"><label class="label">Name it</label><input class="input" id="f-title" maxlength="60" placeholder="Rumours, Grandpa\'s watch, Nora\'s drawing" /></div>' +
+      '<div class="field"><label class="label">Detail</label><input class="input" id="f-sub" maxlength="60" placeholder="artist, author, year, place" /></div>' +
+      '<div class="field"><label class="label">The story</label><textarea class="textarea" id="f-story" maxlength="600" placeholder="Why does it matter? What does it remind you of?"></textarea></div>' +
+      '<div class="field"><label class="label">Photo</label><div id="f-img"></div>' +
+      '<div class="muted" style="margin-top:9px;font-size:12.5px">Photos are shrunk to a thumbnail so your room stays light.</div></div>' +
+      '<div class="field" id="symWrap"><label class="label">Or pick a symbol</label>' +
+      '<input class="input" id="f-emoji" style="max-width:104px;text-align:center;font-size:22px" /></div>' +
+      '<div class="field"><label class="label">Which shelf?</label><div class="chips" id="shelves"></div></div>' +
+      '<div style="display:flex;gap:8px;margin-top:24px"><button class="btn btn-primary" id="save" disabled>Place it on the shelf</button>' +
+      '<button class="btn btn-quiet" data-close>Cancel</button></div></div></div>'
+    );
+    var s = openSheet(body);
+    var titleI = $("#f-title", body), subI = $("#f-sub", body), storyI = $("#f-story", body), emojiI = $("#f-emoji", body), saveB = $("#save", body);
+    $("#cats", body).innerHTML = chipsHTML(catEntries(), cat, "cat");
+    var startShelf = presetShelf || (S.myRoom.shelves[0] && S.myRoom.shelves[0].id);
+    $("#shelves", body).innerHTML = chipsHTML(shelfEntries(), startShelf, "shelf");
+    var pick = imagePicker("", "Add a photo", false, function () { paint(); });
+    $("#f-img", body).appendChild(pick.el);
+    var getCat = wireChips($("#cats", body), "cat", cat, function (c2) { cat = c2; paint(); });
+    var getShelf = wireChips($("#shelves", body), "shelf", startShelf);
+    function paint() {
+      emojiI.placeholder = catOf(cat).emoji;
+      $("#symWrap", body).hidden = !!pick.get();
+      $("#prev", body).innerHTML = thingHTML({ category: cat, title: titleI.value || "Untitled", emoji: emojiI.value, img: pick.get() });
+      saveB.disabled = !titleI.value.trim();
+    }
+    [titleI, subI, storyI, emojiI].forEach(function (el) { el.addEventListener("input", paint); });
+    emojiI.addEventListener("input", function () { emojiI.value = Array.from(emojiI.value).slice(0, 1).join(""); });
+    paint(); titleI.focus();
+    saveB.addEventListener("click", function () {
+      var title = titleI.value.trim(); if (!title) return;
+      var sid = getShelf(), sh = null;
+      S.myRoom.shelves.forEach(function (x) { if (x.id === sid) sh = x; });
+      if (!sh) sh = S.myRoom.shelves[0];
+      sh.items.push({ id: uid(), category: getCat(), title: title, subtitle: subI.value.trim(), story: storyI.value.trim(), emoji: emojiI.value.trim(), img: pick.get(), admirers: 0, borrowedFrom: null });
+      S.activity.unshift({ id: uid(), room: "you", text: "added " + title + " to " + sh.name, when: "just now" });
+      S.activity = S.activity.slice(0, 50);
+      persist(); s.close(); go({ name: "myroom" }); toast("Placed on your shelf");
+    });
+  }
+
+  function openItem(roomId, shelfId, itemId) {
+    var room = roomById(roomId); if (!room) return;
+    var shelf = null; room.shelves.forEach(function (x) { if (x.id === shelfId) shelf = x; });
+    if (!shelf) return;
+    var item = null; shelf.items.forEach(function (x) { if (x.id === itemId) item = x; });
+    if (!item) return;
+    var mine = room.id === "you", k = keyOf(roomId, shelfId, itemId), cat = catOf(item.category);
+    var notes = (item.notes || []).concat(S.notes[k] || []), me = !!S.admired[k], count = (item.admirers || 0) + (me ? 1 : 0);
+    var body = frag(
+      '<div><div class="sheet-head"><span id="prev">' + thingHTML(item) + '</span>' +
+      '<div style="flex:1;min-width:0"><div class="sheet-title">' + esc(item.title) + '</div>' +
+      (item.subtitle ? '<div class="muted" style="margin-top:4px">' + esc(item.subtitle) + '</div>' : "") +
+      '<div class="chipline"><span class="cchip"><span class="dot" style="background:' + cat.tint + '"></span>' + cat.label + '</span>' +
+      '<span class="muted">' + (mine ? "on your shelf" : "on " + esc(room.owner) + "'s shelf") + '</span>' +
+      (item.borrowedFrom ? '<span class="cchip">' + IC.borrow + ' ' + esc(item.borrowedFrom) + '</span>' : "") +
+      '</div></div><button class="xbtn" data-close>' + IC.x + '</button></div>' +
+      '<div class="sheet-body"><div id="main"></div>' +
+      '<div class="row"><button class="admire-btn' + (me ? " on" : "") + '" id="admireB">' + (me ? IC.heartOn : IC.heartOff) +
+      ' <span>' + (me ? "Admired" : "Admire") + '</span></button>' +
+      '<span class="muted" id="admireN">' + count + (count === 1 ? " person admires this" : " people admire this") + '</span></div>' +
+      '<div id="borrowWrap"></div>' +
+      '<div class="notes"><div class="label">' + (notes.length ? "Notes (" + notes.length + ")" : "Notes") + '</div><div id="noteList"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px"><input class="input" id="noteI" placeholder="Leave a kind note" />' +
+      '<button class="btn btn-primary" id="noteB">Post</button></div></div></div></div>'
+    );
+    var s = openSheet(body);
+    function paintNotes() {
+      var list = (item.notes || []).concat(S.notes[k] || []);
+      $("#noteList", body).innerHTML = list.length
+        ? list.map(function (n) { return '<div class="note"><b>' + (n.author === "You" ? "You" : "@" + esc(n.author)) + '</b> ' + esc(n.text) + '</div>'; }).join("")
+        : '<div class="muted">Be the first to leave a note.</div>';
+    }
+    paintNotes();
+    function postNote() {
+      var v = $("#noteI", body).value.trim(); if (!v) return;
+      S.notes[k] = (S.notes[k] || []).concat([{ author: "You", text: v }]);
+      $("#noteI", body).value = ""; persist(); paintNotes();
+    }
+    $("#noteB", body).addEventListener("click", postNote);
+    $("#noteI", body).addEventListener("keydown", function (e) { if (e.key === "Enter") postNote(); });
+    $("#admireB", body).addEventListener("click", function () {
+      admire(roomId, shelfId, itemId);
+      var on = !!S.admired[k], b = $("#admireB", body);
+      b.classList.toggle("on", on);
+      b.innerHTML = (on ? IC.heartOn : IC.heartOff) + ' <span>' + (on ? "Admired" : "Admire") + '</span>';
+      var c2 = (item.admirers || 0) + (on ? 1 : 0);
+      $("#admireN", body).textContent = c2 + (c2 === 1 ? " person admires this" : " people admire this");
+      render();
+    });
+    if (!mine) {
+      var bw = $("#borrowWrap", body);
+      bw.innerHTML = '<div style="margin-top:16px"><button class="btn btn-primary" id="borrowB">' + IC.borrow + ' Borrow this to my shelf</button></div>';
+      $("#borrowB", body).addEventListener("click", function () {
+        bw.innerHTML = '<div style="margin-top:16px"><div class="pickshelf"><div class="label">Put it on which shelf?</div><div class="chips" id="bshelves"></div></div></div>';
+        $("#bshelves", body).innerHTML = S.myRoom.shelves.map(function (x) { return '<button class="chip" type="button" data-bs="' + x.id + '">' + esc(x.name) + '</button>'; }).join("");
+        Array.prototype.forEach.call($("#bshelves", body).querySelectorAll("[data-bs]"), function (b2) {
+          b2.addEventListener("click", function () {
+            var to = null;
+            S.myRoom.shelves.forEach(function (x) { if (x.id === b2.getAttribute("data-bs")) to = x; });
+            if (!to) return;
+            to.items.push({ id: uid(), category: item.category, title: item.title, subtitle: item.subtitle, story: item.story, emoji: item.emoji, img: item.img, admirers: 0, borrowedFrom: room.owner });
+            S.activity.unshift({ id: uid(), room: "you", text: "borrowed " + item.title + " from @" + room.handle, when: "just now" });
+            S.activity = S.activity.slice(0, 50);
+            persist(); s.close(); go({ name: "myroom" }); toast("Borrowed to your shelf");
+          });
+        });
+      });
+    }
+    var main = $("#main", body);
+    function readMode() {
+      main.innerHTML = '<p class="story">' + esc(item.story || "No story yet. Some things just belong on the shelf.") + '</p>' +
+        (mine ? '<button class="btn" id="editB" style="margin-top:16px">' + IC.pencil + ' Edit this thing</button>' : "");
+      if (mine) $("#editB", body).addEventListener("click", editMode);
+    }
+    function editMode() {
+      main.innerHTML =
+        '<label class="label">Name</label><input class="input" id="e-title" maxlength="60" />' +
+        '<div class="field"><label class="label">Detail</label><input class="input" id="e-sub" maxlength="60" placeholder="artist, year, place" /></div>' +
+        '<div class="field"><label class="label">The story</label><textarea class="textarea" id="e-story" maxlength="600"></textarea></div>' +
+        '<div class="field"><label class="label">Photo</label><div id="e-img"></div></div>' +
+        '<div class="field"><label class="label">What kind of thing is it?</label><div class="chips" id="e-cats"></div></div>' +
+        '<div class="field"><label class="label">Which shelf?</label><div class="chips" id="e-shelves"></div></div>' +
+        '<div style="display:flex;gap:8px;margin-top:20px"><button class="btn btn-primary" id="e-save">Save changes</button>' +
+        '<button class="btn btn-quiet" id="e-cancel">Cancel</button></div>';
+      $("#e-title", body).value = item.title;
+      $("#e-sub", body).value = item.subtitle || "";
+      $("#e-story", body).value = item.story || "";
+      $("#e-cats", body).innerHTML = chipsHTML(catEntries(), item.category, "cat");
+      $("#e-shelves", body).innerHTML = chipsHTML(shelfEntries(), shelfId, "shelf");
+      var pick2 = imagePicker(item.img || "", "Add a photo", false, function () { prev(); });
+      $("#e-img", body).appendChild(pick2.el);
+      var getCat2 = wireChips($("#e-cats", body), "cat", item.category, prev);
+      var getShelf2 = wireChips($("#e-shelves", body), "shelf", shelfId);
+      function prev() {
+        $("#prev", body).innerHTML = thingHTML({ category: getCat2(), title: $("#e-title", body).value || item.title, emoji: item.emoji, img: pick2.get() });
+      }
+      $("#e-title", body).addEventListener("input", prev);
+      prev();
+      $("#e-cancel", body).addEventListener("click", function () { $("#prev", body).innerHTML = thingHTML(item); readMode(); });
+      $("#e-save", body).addEventListener("click", function () {
+        item.title = $("#e-title", body).value.trim() || item.title;
+        item.subtitle = $("#e-sub", body).value.trim();
+        item.story = $("#e-story", body).value.trim();
+        item.img = pick2.get();
+        item.category = getCat2();
+        var dest = getShelf2();
+        if (dest !== shelfId) {
+          var from = null, to = null;
+          S.myRoom.shelves.forEach(function (x) { if (x.id === shelfId) from = x; if (x.id === dest) to = x; });
+          if (from && to) {
+            from.items = from.items.filter(function (i2) { return i2.id !== item.id; });
+            to.items.push(item);
+            var oldK = keyOf("you", shelfId, item.id), newK = keyOf("you", dest, item.id);
+            if (S.admired[oldK]) { delete S.admired[oldK]; S.admired[newK] = true; }
+            if (S.notes[oldK]) { S.notes[newK] = S.notes[oldK]; delete S.notes[oldK]; }
+            toast("Moved to " + to.name);
+          }
+        }
+        persist(); s.close(); render();
+      });
+    }
+    readMode();
+  }
+
+  function openProfile() {
+    var r = S.myRoom;
+    var body = frag(
+      '<div><div class="sheet-head"><span id="pprev"></span>' +
+      '<div style="flex:1"><div class="sheet-title">Edit profile</div>' +
+      '<div class="muted" style="margin-top:4px">Everything here is yours to change.</div></div>' +
+      '<button class="xbtn" data-close>' + IC.x + '</button></div>' +
+      '<div class="sheet-body"><label class="label">Profile photo</label><div id="p-img"></div>' +
+      '<div class="field" id="p-symWrap"><label class="label">Or pick a symbol</label>' +
+      '<input class="input" id="p-avatar" style="max-width:104px;text-align:center;font-size:22px" placeholder="\uD83C\uDFE1" /></div>' +
+      '<div class="field"><label class="label">Frame backdrop</label><div class="swatches" id="p-colors"></div></div>' +
+      '<div class="divider"></div>' +
+      '<div class="field"><label class="label">Name</label><input class="input" id="p-name" maxlength="40" placeholder="What people call you" /></div>' +
+      '<div class="field"><label class="label">Username</label><div class="prefixed"><span>@</span><input class="input" id="p-handle" maxlength="24" placeholder="yourname" /></div>' +
+      '<div class="muted" id="p-hnote" style="margin-top:7px;font-size:12.5px" hidden></div></div>' +
+      '<div class="field"><label class="label">Where you are</label><input class="input" id="p-loc" maxlength="40" placeholder="Oakland, or wherever" /></div>' +
+      '<div class="field"><label class="label">Bio</label><textarea class="textarea" id="p-bio" maxlength="200" placeholder="What is this room about?"></textarea><div class="count" id="p-count"></div></div>' +
+      '<div class="field"><label class="label">Right now</label><input class="input" id="p-now" maxlength="70" placeholder="what you are up to lately" /></div>' +
+      '<div style="display:flex;gap:8px;margin-top:24px"><button class="btn btn-primary" id="p-save">Save profile</button>' +
+      '<button class="btn btn-quiet" data-close>Cancel</button></div></div></div>'
+    );
+    var s = openSheet(body), color = r.color;
+    var pick = imagePicker(r.img || "", "Add your photo", true, function () { paint(); });
+    $("#p-img", body).appendChild(pick.el);
+    $("#p-avatar", body).value = r.avatar || "";
+    $("#p-name", body).value = r.owner;
+    $("#p-handle", body).value = r.handle;
+    $("#p-loc", body).value = r.loc;
+    $("#p-bio", body).value = r.tagline;
+    $("#p-now", body).value = r.now;
+    $("#p-colors", body).innerHTML = BACKDROPS.map(function (c) {
+      return '<button class="swatch' + (c === color ? " sel" : "") + '" type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Backdrop"></button>';
+    }).join("");
+    Array.prototype.forEach.call($("#p-colors", body).querySelectorAll("[data-c]"), function (b) {
+      b.addEventListener("click", function () {
+        color = b.getAttribute("data-c");
+        Array.prototype.forEach.call($("#p-colors", body).querySelectorAll("[data-c]"), function (x) { x.classList.toggle("sel", x === b); });
+        paint();
+      });
+    });
+    function cleanH(h) { return h.replace(/[^a-zA-Z0-9._]/g, "").toLowerCase(); }
+    function paint() {
+      var avatar = $("#p-avatar", body).value || "\uD83C\uDFE1";
+      $("#pprev", body).innerHTML = portraitHTML({ color: color, img: pick.get(), avatar: avatar }, false);
+      $("#p-symWrap", body).hidden = !!pick.get();
+      var raw = $("#p-handle", body).value, c = cleanH(raw), note = $("#p-hnote", body);
+      if (raw !== c) { note.hidden = false; note.textContent = "Will be saved as @" + (c || "yourname"); } else note.hidden = true;
+      $("#p-count", body).textContent = $("#p-bio", body).value.length + " of 200";
+      $("#p-save", body).disabled = !$("#p-name", body).value.trim() || !c;
+    }
+    ["p-avatar", "p-name", "p-handle", "p-loc", "p-bio", "p-now"].forEach(function (id) { $("#" + id, body).addEventListener("input", paint); });
+    $("#p-avatar", body).addEventListener("input", function () { var e2 = $("#p-avatar", body); e2.value = Array.from(e2.value).slice(0, 1).join(""); });
+    paint();
+    $("#p-save", body).addEventListener("click", function () {
+      var name = $("#p-name", body).value.trim(), handle = cleanH($("#p-handle", body).value);
+      if (!name || !handle) return;
+      r.img = pick.get(); r.avatar = $("#p-avatar", body).value || "\uD83C\uDFE1"; r.color = color;
+      r.owner = name; r.handle = handle; r.loc = $("#p-loc", body).value.trim();
+      r.tagline = $("#p-bio", body).value.trim(); r.now = $("#p-now", body).value.trim();
+      persist(); s.close(); render(); toast("Profile saved");
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  buildAmbience();
+  store.get().then(function (saved) {
+    var base = defaultState();
+    S = base;
+    if (saved) {
+      if (saved.myRoom) S.myRoom = saved.myRoom;
+      if (saved.admired) S.admired = saved.admired;
+      if (saved.notes) S.notes = saved.notes;
+      if (saved.follows) S.follows = saved.follows;
+      if (saved.activity) S.activity = saved.activity;
+      if (saved.room) S.room = saved.room;
+      if (saved.coords) S.coords = saved.coords;
+      S.auto = !!saved.auto;
+      if (saved.light) { S.light = saved.light; S.precip = saved.precip || null; }
+      else if (saved.theme) { /* migrate v6 */
+        var m = { day: ["day", null], golden: ["golden", null], rain: ["over", "rain"], night: ["night", null] }[saved.theme];
+        if (m) { S.light = m[0]; S.precip = m[1]; }
+      }
+    }
+    buildChrome();
+    var tr = timeReading();
+    if (!saved) { S.light = tr.light; S.precip = null; setClock(tr.clock); }
+    else if (S.auto) { setClock(tr.clock); }
+    else {
+      var same = (S.light === tr.light && !S.precip);
+      setClock(same ? tr.clock : lightById(activeLightId()).clock);
+    }
+    render();
+    if (S.auto) autoApply(false, true);
+
+    /* keep an auto room honest while the page stays open */
+    setInterval(function () {
+      if (!S.auto) return;
+      var stale = !S.weather || (Date.now() - S.weather.at > 1800000);
+      if (stale && S.coords) {
+        fetchWeather(S.coords.lat, S.coords.lon).then(function (w) { S.weather = w; autoApply(true, true); persist(); }).catch(function () { autoApply(true, true); });
+      } else autoApply(true, true);
+    }, 600000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && S.auto) autoApply(true, true);
+    });
+  }).catch(function () { S = defaultState(); buildChrome(); setClock(timeReading().clock); render(); });
+})();
+</script>
+</body>
+</html>
