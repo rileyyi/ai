@@ -10,6 +10,8 @@
    shelfie
    Single file. No dependencies, no build step.
    Two theme axes: light (time and weather) and room (decor).
+   Wall texture is confined to the hero wall so the reading
+   area below stays plain.
    ============================================================ */
 :root{
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Hoefler Text",Georgia,serif;
@@ -22,8 +24,6 @@
   --obj:76px;--disc:80px;--book-w:44px;--book-h:98px;--frame:66px;
   --gap:clamp(20px,2.6vw,42px);
   --sky-dur:1.4s;
-
-  /* default skies, rooms may override */
   --sky-day:linear-gradient(180deg,#8fc4e8 0%,#bfdcf0 52%,#e9e3cf 100%);
   --sky-golden:linear-gradient(180deg,#5f7fb0 0%,#d98f63 44%,#f6c07a 72%,#fbe2ac 100%);
   --sky-over:linear-gradient(180deg,#67707a 0%,#8a929a 52%,#a8adad 100%);
@@ -34,7 +34,7 @@
   :root{--obj:88px;--disc:94px;--book-w:50px;--book-h:114px;--frame:76px;}
 }
 
-/* ---------- light axis: picks the lite or dark material set ---------- */
+/* ---------- light axis picks the lite or dark material set ---------- */
 .t-day,.t-golden,.t-over{
   --wall-a:var(--wall-a-l);--wall-b:var(--wall-b-l);--wall-c:var(--wall-c-l);
   --wood-hi:var(--wood-hi-l);--wood-top:var(--wood-top-l);--wood-face:var(--wood-face-l);--wood-edge:var(--wood-edge-l);
@@ -73,17 +73,24 @@
   --wood-hi-d:#9a6f3e;--wood-top-d:#7f5629;--wood-face-d:#62401f;--wood-edge-d:#3f2712;
   --niche-l:#efe9db;--niche2-l:#e2d9c6;--niche-d:#2a2220;--niche2-d:#1f1917;
   --accent-l:#a2452f;--accent-d:#e07a5f;--frame-l:#f7f1e3;--frame-d:#4a3b33;
-  --wallpaper:repeating-linear-gradient(92deg,rgba(0,0,0,.022) 0 1px,transparent 1px 34px);
+  --wallpaper:
+    radial-gradient(circle at 26% 34%,rgba(255,255,255,.10) 0 16%,transparent 17%) 0 0/140px 140px,
+    radial-gradient(circle at 72% 76%,rgba(0,0,0,.035) 0 14%,transparent 15%) 0 0/110px 110px;
 }
-.r-cafe{
-  --wall-a-l:#e7e4d6;--wall-b-l:#d8d5c4;--wall-c-l:#c5c3b1;
-  --wall-a-d:#23211d;--wall-b-d:#1a1917;--wall-c-d:#141312;
-  --wood-hi-l:#c39257;--wood-top-l:#9d6a31;--wood-face-l:#784b1e;--wood-edge-l:#4f3011;
-  --wood-hi-d:#87613a;--wood-top-d:#664423;--wood-face-d:#4b3016;--wood-edge-d:#2e1c09;
-  --niche-l:#f2eee1;--niche2-l:#e4e0d1;--niche-d:#272421;--niche2-d:#1d1b18;
-  --accent-l:#37705a;--accent-d:#7fc0a0;--frame-l:#f4efe2;--frame-d:#3d3630;
-  --text-l:#2f2e26;--text2-l:#63614f;
-  --wallpaper:repeating-linear-gradient(0deg,rgba(0,0,0,.02) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(0,0,0,.02) 0 1px,transparent 1px 40px);
+.r-work{
+  --wall-a-l:#e5e3dd;--wall-b-l:#d7d5cd;--wall-c-l:#c4c2b9;
+  --wall-a-d:#22221f;--wall-b-d:#1a1a18;--wall-c-d:#131312;
+  --wood-hi-l:#eadfc9;--wood-top-l:#d2c3a4;--wood-face-l:#ab9a78;--wood-edge-l:#7d6e52;
+  --wood-hi-d:#8e8368;--wood-top-d:#6e6450;--wood-face-d:#514a3a;--wood-edge-d:#332e24;
+  --niche-l:#f2f0e9;--niche2-l:#e3e1d9;--niche-d:#262622;--niche2-d:#1c1c19;
+  --accent-l:#2f5d8c;--accent-d:#82b4ec;--frame-l:#eceae3;--frame-d:#35342e;
+  --text-l:#2b2c28;--text2-l:#5f6058;--text3-l:#91928a;
+  --panel-l:rgba(253,253,250,.74);--panel2-l:rgba(253,253,250,.48);--line-l:rgba(60,64,58,.16);
+  --ink-l:#2c2d29;
+  --win-r:4px;
+  --wallpaper:
+    radial-gradient(circle at 30% 40%,rgba(0,0,0,.035) 0 13%,transparent 14%) 0 0/120px 120px,
+    radial-gradient(circle at 74% 78%,rgba(255,255,255,.13) 0 11%,transparent 12%) 0 0/96px 96px;
 }
 .r-bedroom{
   --wall-a-l:#efe6e8;--wall-b-l:#e1d6da;--wall-c-l:#d0c2c9;
@@ -93,7 +100,9 @@
   --niche-l:#fbf5f4;--niche2-l:#ece2e2;--niche-d:#2b2429;--niche2-d:#1f191f;
   --accent-l:#a35a72;--accent-d:#e79ab0;--frame-l:#fbf5f3;--frame-d:#4a3d44;
   --text-l:#372b31;--text2-l:#726069;
-  --wallpaper:repeating-linear-gradient(92deg,rgba(255,255,255,.16) 0 3px,transparent 3px 26px);
+  --wallpaper:
+    radial-gradient(circle,rgba(255,255,255,.5) 0 1.7px,transparent 2.4px) 0 0/28px 28px,
+    radial-gradient(circle,rgba(163,90,114,.11) 0 2.4px,transparent 3.2px) 14px 14px/28px 28px;
 }
 .r-western{
   --wall-a-l:#ddc7a4;--wall-b-l:#cbb28c;--wall-c-l:#b59a72;
@@ -103,7 +112,7 @@
   --niche-l:#ecdcbc;--niche2-l:#dcc9a4;--niche-d:#2a2016;--niche2-d:#1e160f;
   --accent-l:#9c3f2c;--accent-d:#dd7a55;--frame-l:#e9d7b4;--frame-d:#45332a;
   --text-l:#3a2a19;--text2-l:#7a6144;
-  --wallpaper:repeating-linear-gradient(90deg,rgba(0,0,0,.11) 0 2px,rgba(255,255,255,.05) 2px 4px,transparent 4px 46px);
+  --wallpaper:repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 2px,rgba(255,255,255,.06) 2px 4px,transparent 4px 48px);
   --sky-day:linear-gradient(180deg,#7fb6dd 0%,#c7dcea 48%,#f0dfc0 100%);
   --sky-golden:linear-gradient(180deg,#6b6ea8 0%,#d97f4e 42%,#f2ab5c 70%,#f7d79b 100%);
   --hill-a:#a5763f;--hill-b:#7d5228;
@@ -120,8 +129,8 @@
   --panel-l:rgba(250,252,253,.72);--panel2-l:rgba(250,252,253,.46);--line-l:rgba(40,55,70,.16);
   --panel-d:rgba(44,52,60,.5);--panel2-d:rgba(44,52,60,.32);--line-d:rgba(200,225,255,.14);
   --ink-l:#22282e;--ink-d:#e7edf3;
-  --wallpaper:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 90px);
   --win-r:50%;
+  --wallpaper:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px);
   --sky-day:radial-gradient(120% 90% at 22% 16%,#2a3a5c 0%,#141c33 44%,#080b16 100%);
   --sky-golden:radial-gradient(120% 90% at 22% 16%,#3a3560 0%,#191531 44%,#0a0714 100%);
   --sky-over:radial-gradient(120% 90% at 22% 16%,#2b3040 0%,#151824 44%,#080a10 100%);
@@ -132,18 +141,17 @@
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+/* page background stays plain, no repeating texture */
 #root{min-height:100vh;min-height:100dvh;position:relative;overflow-x:hidden;color:var(--text);
   background:
-    radial-gradient(120% 60% at 50% 0%,var(--wall-a),transparent 62%),
+    radial-gradient(120% 58% at 50% 0%,var(--wall-a),transparent 64%),
     radial-gradient(90% 50% at 50% 106%,var(--wall-c),transparent 60%),
-    var(--wallpaper),
     var(--wall-b);
   transition:background 1.1s ease;}
 img{max-width:100%;}
 .shell{max-width:var(--shell);margin:0 auto;padding:0 var(--pad);}
 .hidden{display:none!important;}
 
-/* whole-room light washes */
 .wash{position:fixed;inset:0;pointer-events:none;z-index:2;transition:opacity 1.1s ease;}
 .wash-warm{background:linear-gradient(180deg,rgba(255,168,92,.5),rgba(255,120,60,.28));mix-blend-mode:soft-light;opacity:0;}
 .wash-cool{background:linear-gradient(180deg,rgba(120,150,180,.4),rgba(90,110,140,.3));mix-blend-mode:soft-light;opacity:0;}
@@ -176,8 +184,12 @@ img{max-width:100%;}
 main{position:relative;z-index:3;padding-bottom:130px;}
 @media (min-width:900px){ main{padding-bottom:60px;} }
 
-/* ---------- wall scene ---------- */
+/* ---------- hero wall ---------- */
 .wall{position:relative;height:clamp(232px,27vw,352px);overflow:hidden;}
+/* texture lives here only, and fades out before the shelves */
+.wallpaper{position:absolute;inset:0;pointer-events:none;background:var(--wallpaper);
+  -webkit-mask-image:linear-gradient(180deg,#000 0 58%,rgba(0,0,0,.35) 82%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0 58%,rgba(0,0,0,.35) 82%,transparent 100%);}
 .lightpool{position:absolute;top:0;width:min(38vw,340px);height:100%;pointer-events:none;opacity:var(--pool);transition:opacity 1.1s ease;
   background:radial-gradient(58% 44% at 50% 34%,rgba(255,198,120,.5),transparent 72%);}
 .lightpool.l{left:calc(var(--pad) - min(19vw,170px));}
@@ -202,7 +214,6 @@ main{position:relative;z-index:3;padding-bottom:130px;}
   background:radial-gradient(100% 150% at 50% 100%,#3d5a7a 0 62%,#22384f 62% 76%,transparent 78%);
   box-shadow:inset 0 3px 14px rgba(160,210,255,.35);}
 
-/* sun and moon, positioned by the sky clock in js */
 .sun,.moon{position:absolute;left:50%;top:50%;width:clamp(36px,4.2vw,54px);height:clamp(36px,4.2vw,54px);border-radius:50%;
   transform:translate(-50%,-50%);will-change:left,top,opacity;}
 .moon{background:radial-gradient(circle at 62% 34%,#fdfaf0,#dfe2ea 62%,#b9bfd0);box-shadow:0 0 26px 6px rgba(206,216,240,.35);}
@@ -243,7 +254,6 @@ main{position:relative;z-index:3;padding-bottom:130px;}
 .b2{top:42%;animation:fly 27s linear infinite;animation-delay:-1.6s;}
 @keyframes fly{0%{transform:translateX(-30px) translateY(0);opacity:0;}12%{opacity:.85;}50%{transform:translateX(120px) translateY(-12px);}88%{opacity:.85;}100%{transform:translateX(260px) translateY(6px);opacity:0;}}
 
-/* precipitation */
 .precip{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;}
 .p-rain .precip.rain,.p-snow .precip.snow{opacity:1;}
 .r-space .precip{opacity:0!important;}
@@ -268,7 +278,7 @@ main{position:relative;z-index:3;padding-bottom:130px;}
 .p-snow .sill::after{opacity:1;}
 .sill-plant{position:absolute;left:calc(50% + var(--win-w)/2 - 30px);bottom:calc(clamp(18px,3vw,40px) + 10px);font-size:clamp(22px,2.4vw,30px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));}
 .t-night .sill-plant{filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)) brightness(.74);}
-.r-space .sill-plant,.r-western .sill-plant{display:none;}
+.r-space .sill-plant,.r-western .sill-plant,.r-work .sill-plant{display:none;}
 
 /* sconces */
 .sconce{position:absolute;top:clamp(34px,4vw,60px);border:0;background:none;padding:0;cursor:pointer;width:56px;}
@@ -287,12 +297,13 @@ main{position:relative;z-index:3;padding-bottom:130px;}
 @keyframes flicker{0%,100%{opacity:1;}44%{opacity:.86;}61%{opacity:1;}72%{opacity:.92;}}
 .sconce-hint{font-size:10.5px;color:var(--text-3);text-align:center;margin-top:8px;opacity:0;transition:opacity .2s;}
 .sconce:hover .sconce-hint,.sconce:focus-visible .sconce-hint{opacity:1;}
-/* cafe: brass cone */
-.r-cafe .shade{border-radius:2px 2px 26px 26px;width:46px;background:linear-gradient(180deg,#e8c98a,#a97f36);border-color:rgba(60,40,10,.5);}
-.r-cafe .sconce-plate{background:linear-gradient(180deg,#d8b978,#8a6a2e);}
 /* bedroom: paper shade */
 .r-bedroom .shade{border-radius:14px 14px 8px 8px;width:50px;height:32px;border-color:rgba(120,90,90,.3);background:linear-gradient(180deg,#fbeef0,#e9cfd6);}
 .r-bedroom .sconce-plate{background:linear-gradient(180deg,#e3d3cf,#a89490);}
+/* work: metal task lamp */
+.r-work .shade{border-radius:2px 2px 20px 20px;width:44px;height:27px;border-color:rgba(60,70,80,.45);background:linear-gradient(180deg,#5f6873,#3b434b);box-shadow:inset 0 -6px 10px rgba(255,200,130,.35);}
+.r-work .sconce-plate{background:linear-gradient(180deg,#7b848d,#464e56);}
+.r-work .sconce-arm{background:linear-gradient(90deg,#6e777f,#454d55);}
 /* western: lantern */
 .r-western .shade{border-radius:3px;width:34px;height:40px;border:2px solid #4a3319;background:linear-gradient(180deg,#ffe6a8,#e0a544);box-shadow:inset 0 0 10px rgba(255,180,80,.7);}
 .r-western .sconce-arm{height:10px;}
@@ -302,12 +313,16 @@ main{position:relative;z-index:3;padding-bottom:130px;}
 .r-space .sconce-plate{height:14px;width:26px;border-radius:4px;background:linear-gradient(180deg,#aeb8c0,#6d767e);}
 .r-space .sconce-arm{height:8px;background:#7d868e;}
 .r-space .bulb{background:radial-gradient(50% 90% at 50% 0%,#a9d4ff,transparent 72%);}
+/* keep the night glow on rooms that restyle the shade */
+.t-night.r-work .shade{box-shadow:inset 0 -8px 14px rgba(255,200,130,.6),0 0 24px 4px rgba(255,200,120,.42);}
+.t-night.r-western .shade{box-shadow:inset 0 0 12px rgba(255,180,80,.8),0 0 26px 5px rgba(255,186,92,.5);}
+.t-night.r-space .shade{box-shadow:0 0 26px 6px rgba(140,200,255,.6);}
 
 /* room decor */
 .decor{position:absolute;inset:0;pointer-events:none;}
 .dc{position:absolute;display:none;}
 .r-bedroom .dc.lights,.r-bedroom .dc.curtain{display:block;}
-.r-cafe .dc.pendant,.r-cafe .dc.board,.r-cafe .dc.wainscot{display:block;}
+.r-work .dc.corkboard,.r-work .dc.clock,.r-work .dc.muntin,.r-work .dc.mug{display:block;}
 .r-western .dc.shutter,.r-western .dc.horseshoe{display:block;}
 .r-space .dc.rivets,.r-space .dc.hatch{display:block;}
 .dc.lights{left:0;right:0;top:8px;height:56px;}
@@ -318,25 +333,26 @@ main{position:relative;z-index:3;padding-bottom:130px;}
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 3px,rgba(190,160,170,.35) 3px 9px);box-shadow:0 6px 16px -8px rgba(40,20,20,.5);}
 .dc.curtain.l{left:calc(50% - var(--win-w)/2 - clamp(30px,3.4vw,50px));}
 .dc.curtain.r{left:calc(50% + var(--win-w)/2 - clamp(4px,.6vw,8px));}
-.dc.pendant{top:0;width:34px;height:70px;}
-.dc.pendant.a{left:calc(50% - var(--win-w)/2 - 64px);}
-.dc.pendant.b{left:calc(50% + var(--win-w)/2 + 30px);}
-.dc.pendant .cord{position:absolute;left:50%;top:0;width:1px;height:34px;background:var(--text-3);}
-.dc.pendant .cone{position:absolute;left:0;top:34px;width:34px;height:20px;border-radius:2px 2px 18px 18px;background:linear-gradient(180deg,#e6c98d,#a67f36);box-shadow:inset 0 -5px 8px rgba(255,190,110,.6);}
-.dc.pendant .cast{position:absolute;left:-14px;top:52px;width:62px;height:44px;border-radius:50%;background:radial-gradient(50% 60% at 50% 0%,var(--lamp),transparent 72%);opacity:var(--pool);}
-.dc.board{left:var(--pad);bottom:16px;width:clamp(58px,7vw,96px);height:clamp(44px,5vw,68px);border-radius:3px;border:5px solid #8a6a38;background:#2f3a34;
-  box-shadow:0 8px 16px -10px rgba(20,10,0,.7);}
-.dc.board::after{content:"today: oat flat white";position:absolute;inset:6px;color:rgba(255,255,255,.72);font-size:9px;line-height:1.3;font-family:var(--serif);}
-.dc.wainscot{left:0;right:0;bottom:0;height:34px;display:block;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 22px,rgba(0,0,0,.06) 22px 23px),linear-gradient(180deg,rgba(255,255,255,.14),transparent);
-  border-top:1px solid var(--panel-line);}
+.dc.corkboard{left:var(--pad);bottom:16px;width:clamp(64px,7.6vw,106px);height:clamp(46px,5.4vw,74px);border-radius:3px;
+  border:5px solid #8f7448;background:#c9a670;box-shadow:0 8px 16px -10px rgba(20,10,0,.55),inset 0 0 14px rgba(120,80,30,.3);}
+.dc.corkboard i{position:absolute;border-radius:1px;box-shadow:0 2px 3px rgba(0,0,0,.28);}
+.dc.clock{right:var(--pad);bottom:16px;width:clamp(40px,4.4vw,58px);height:clamp(40px,4.4vw,58px);border-radius:50%;
+  border:3px solid var(--wood-edge);background:var(--niche);box-shadow:0 6px 14px -8px rgba(20,10,0,.5);}
+.dc.clock .h,.dc.clock .m{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;background:var(--text);border-radius:2px;}
+.dc.clock .h{width:3px;height:25%;margin-left:-1.5px;}
+.dc.clock .m{width:2px;height:36%;margin-left:-1px;}
+.dc.clock::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--accent);}
+.dc.muntin{inset:0;}
+.dc.muntin::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--frame-c);box-shadow:0 0 5px rgba(0,0,0,.22);}
+.dc.muntin::after{content:"";position:absolute;top:46%;left:0;right:0;height:6px;background:var(--frame-c);box-shadow:0 0 5px rgba(0,0,0,.22);}
+.dc.mug{left:calc(50% + var(--win-w)/2 - 26px);bottom:calc(clamp(18px,3vw,40px) + 9px);font-size:clamp(19px,2vw,25px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));}
 .dc.shutter{top:clamp(18px,2.8vw,42px);width:clamp(26px,3vw,44px);height:var(--win-h);border-radius:2px;border:2px solid var(--wood-edge);
   background:repeating-linear-gradient(0deg,var(--wood-face) 0 5px,var(--wood-top) 5px 7px);box-shadow:0 8px 16px -10px rgba(20,10,0,.7);}
 .dc.shutter.l{left:calc(50% - var(--win-w)/2 - clamp(28px,3.2vw,48px));}
 .dc.shutter.r{left:calc(50% + var(--win-w)/2 + clamp(2px,.4vw,6px));}
 .dc.horseshoe{right:var(--pad);bottom:22px;font-size:clamp(20px,2.2vw,28px);}
-.dc.rivets{left:0;right:0;top:0;bottom:0;
-  background:radial-gradient(circle,rgba(255,255,255,.22) 0 1.5px,transparent 2px) 0 0/44px 44px;opacity:.5;}
+.dc.rivets{left:0;right:0;top:0;bottom:0;background:radial-gradient(circle,rgba(255,255,255,.22) 0 1.5px,transparent 2px) 0 0/44px 44px;opacity:.5;
+  -webkit-mask-image:linear-gradient(180deg,#000 0 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 0 62%,transparent 100%);}
 .dc.hatch{left:var(--pad);bottom:14px;width:clamp(50px,6vw,80px);height:clamp(50px,6vw,80px);border-radius:50%;
   border:3px solid rgba(255,255,255,.14);box-shadow:inset 0 0 0 6px rgba(255,255,255,.05);}
 
@@ -679,6 +695,7 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   function rnd(i, salt) { var x = Math.sin((i + 1) * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function $(sel, root) { return (root || document).querySelector(sel); }
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function frag(html) { var t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
   function hx(h) { h = h.replace("#", ""); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
   function mixHex(a, b, f) {
@@ -711,15 +728,13 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     bird: '<svg viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8c3 0 4-4 6-4s3 4 6 4"/></svg>',
     heartOn: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.4S3.6 15.5 2.4 9.6C1.7 6.3 3.8 4 6.5 4c1.9 0 3.3 1.1 4.1 2.4C11.5 5.1 12.9 4 14.8 4c2.7 0 4.8 2.3 4.1 5.6C17.7 15.5 12 20.4 12 20.4z"/></svg>',
     heartOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 20.4S3.6 15.5 2.4 9.6C1.7 6.3 3.8 4 6.5 4c1.9 0 3.3 1.1 4.1 2.4C11.5 5.1 12.9 4 14.8 4c2.7 0 4.8 2.3 4.1 5.6C17.7 15.5 12 20.4 12 20.4z"/></svg>',
-    /* room icons */
     rHome: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M6 9.8V20h12V9.8"/><path d="M9 20v-6h6v6"/></svg>',
-    rCafe: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M4.5 8h11v5.4a4 4 0 0 1-4 4H8.5a4 4 0 0 1-4-4z"/><path d="M15.5 9.4h2.4a2.1 2.1 0 0 1 0 4.2h-2.4"/><path d="M4 20.4h12"/></svg>',
+    rWork: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M3.6 5.4h16.8v9.2H3.6z"/><path d="M9.4 18.2h5.2"/><path d="M12 14.6v3.6"/></svg>',
     rBed: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M3 19v-7h18v7"/><path d="M3 12V8.5a1 1 0 0 1 1-1h6.5v4.5"/><path d="M13.5 12V7.5H20a1 1 0 0 1 1 1V12"/><path d="M3 19h18"/></svg>',
     rWest: '<svg viewBox="0 0 24 24" ' + ST + '><path d="M12 3.6 14.1 9h5.6l-4.5 3.5 1.7 5.6L12 14.8l-4.9 3.3 1.7-5.6L4.3 9h5.6z"/></svg>',
     rSpace: '<svg viewBox="0 0 24 24" ' + ST + '><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="9.4" ry="3.6" transform="rotate(-22 12 12)"/></svg>'
   };
 
-  /* lights: id is the button, light is the css state, precip is the overlay */
   var LIGHTS = [
     { id: "day", label: "Daylight", ic: "sun", light: "day", precip: null, clock: 0.5 },
     { id: "golden", label: "Golden hour", ic: "sunset", light: "golden", precip: null, clock: 0.9 },
@@ -729,11 +744,12 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   ];
   var ROOMS = [
     { id: "home", label: "Cozy room", ic: "rHome" },
-    { id: "cafe", label: "Cafe", ic: "rCafe" },
+    { id: "work", label: "Work room", ic: "rWork" },
     { id: "bedroom", label: "Bedroom", ic: "rBed" },
     { id: "western", label: "Saloon", ic: "rWest" },
     { id: "space", label: "Space station", ic: "rSpace" }
   ];
+  var ROOM_IDS = ROOMS.map(function (r) { return r.id; });
   function lightById(id) { for (var i = 0; i < LIGHTS.length; i++) if (LIGHTS[i].id === id) return LIGHTS[i]; return LIGHTS[0]; }
 
   var CATS = {
@@ -883,17 +899,14 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   function countItems(r) { return r.shelves.reduce(function (n, s) { return n + s.items.length; }, 0); }
 
   /* ================= sky clock =================
-     clock runs 0 to 2 and only ever moves forward.
-     0.0 sunrise in the east, 0.5 noon, 1.0 sunset in the west,
-     1.0 moonrise in the east, 1.5 moon high, 2.0 moonset, wraps to 0.
+     clock runs 0 to 2 and only moves forward.
+     0 sunrise east, .5 noon, 1 sunset west,
+     1 moonrise east, 1.5 moon high, 2 moonset, wraps.
   ================================================ */
   var clock = 0.5, animId = null;
-
   function arcPos(t) {
-    var x = 7 + t * 86;
     var alt = Math.sin(Math.PI * clamp(t, 0, 1));
-    var y = 84 - alt * 68;
-    return { x: x, y: y, alt: alt };
+    return { x: 7 + t * 86, y: 84 - alt * 68, alt: alt };
   }
   function edgeFade(t) {
     if (t < 0 || t > 1) return 0;
@@ -905,18 +918,14 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     var c = clock, sunT, moonT;
     if (c < 1) { sunT = c; moonT = (c < 0.5) ? 1.08 : -0.08; }
     else { moonT = c - 1; sunT = (c < 1.5) ? 1.08 : -0.08; }
-
     var sp = arcPos(sunT), mp = arcPos(moonT);
-    var hidden = (S && (S.light === "over")) ? 0.1 : 1;
-    if (S && S.room === "space") hidden = hidden * 0.95;
+    var hidden = (S && S.light === "over") ? 0.1 : 1;
 
     sunEl.style.left = sp.x + "%"; sunEl.style.top = sp.y + "%";
     sunEl.style.opacity = (edgeFade(sunT) * hidden).toFixed(3);
     var warm = Math.pow(clamp(sp.alt, 0, 1), 0.65);
-    var core = mixHex("#ffb347", "#fffdf0", warm);
-    var mid = mixHex("#ff7a2f", "#ffd85e", warm);
-    var deep = mixHex("#e2521f", "#f5b73c", warm);
-    sunEl.style.background = "radial-gradient(circle at 42% 38%," + core + "," + mid + " 56%," + deep + ")";
+    sunEl.style.background = "radial-gradient(circle at 42% 38%," + mixHex("#ffb347", "#fffdf0", warm) + "," +
+      mixHex("#ff7a2f", "#ffd85e", warm) + " 56%," + mixHex("#e2521f", "#f5b73c", warm) + ")";
     sunEl.style.boxShadow = "0 0 " + (26 + (1 - warm) * 26) + "px " + (8 + (1 - warm) * 12) + "px " +
       (warm > 0.5 ? "rgba(255,214,110,.5)" : "rgba(255,140,60,.45)");
     sunEl.style.transform = "translate(-50%,-50%) scale(" + (1 + (1 - warm) * 0.4).toFixed(3) + ")";
@@ -926,12 +935,10 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     moonEl.style.transform = "translate(-50%,-50%) scale(" + (1 + (1 - Math.pow(clamp(mp.alt, 0, 1), 0.7)) * 0.18).toFixed(3) + ")";
   }
   function setClock(v) { clock = ((v % 2) + 2) % 2; paintSky(); }
-
   function travelTo(target, animate) {
     target = ((target % 2) + 2) % 2;
     if (!animate) { setClock(target); return; }
-    var from = clock;
-    var dist = (target - from + 2) % 2;
+    var from = clock, dist = (target - from + 2) % 2;
     if (dist < 0.005) { setClock(target); return; }
     var dur = Math.min(3600, 950 + dist * 1500);
     document.getElementById("root").style.setProperty("--sky-dur", (dur / 1000).toFixed(2) + "s");
@@ -943,8 +950,7 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
       var p = clamp((now - t0) / dur, 0, 1);
       var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
       setClock(from + dist * e);
-      if (p < 1) animId = requestAnimationFrame(step);
-      else animId = null;
+      animId = p < 1 ? requestAnimationFrame(step) : null;
     }
     animId = requestAnimationFrame(step);
   }
@@ -960,26 +966,19 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
       0.000907 * Math.sin(2 * y) - 0.002697 * Math.cos(3 * y) + 0.00148 * Math.sin(3 * y);
     var cosH = Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)) - Math.tan(lat * rad) * Math.tan(decl);
     if (cosH > 1 || cosH < -1) return null;
-    var ha = Math.acos(cosH) / rad;
-    var off = date.getTimezoneOffset();
+    var ha = Math.acos(cosH) / rad, off = date.getTimezoneOffset();
     return { rise: 720 + 4 * (-lon - ha) - eq - off, set: 720 + 4 * (-lon + ha) - eq - off };
   }
   function guessLatLon() {
     if (S && S.coords) return { lat: S.coords.lat, lon: S.coords.lon };
-    var off = new Date().getTimezoneOffset();
-    return { lat: 38, lon: clamp(-off / 4, -180, 180) };
+    return { lat: 38, lon: clamp(-new Date().getTimezoneOffset() / 4, -180, 180) };
   }
-  /* returns {clock, light} from the real local time */
   function timeReading() {
     var ll = guessLatLon(), now = new Date();
-    var t = sunTimes(ll.lat, ll.lon, now);
-    var mins = now.getHours() * 60 + now.getMinutes();
-    var c;
-    if (!t) {
-      c = mins >= 420 && mins < 1140 ? 0.5 : 1.5;
-    } else if (mins >= t.rise && mins <= t.set) {
-      c = (mins - t.rise) / Math.max(1, t.set - t.rise);
-    } else {
+    var t = sunTimes(ll.lat, ll.lon, now), mins = now.getHours() * 60 + now.getMinutes(), c;
+    if (!t) c = (mins >= 420 && mins < 1140) ? 0.5 : 1.5;
+    else if (mins >= t.rise && mins <= t.set) c = (mins - t.rise) / Math.max(1, t.set - t.rise);
+    else {
       var nightLen = 1440 - (t.set - t.rise);
       var since = mins > t.set ? mins - t.set : mins + 1440 - t.set;
       c = 1 + clamp(since / Math.max(1, nightLen), 0, 1);
@@ -1003,24 +1002,6 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
       82: "heavy showers", 85: "snow showers", 86: "snow showers", 95: "thunderstorm", 96: "thunderstorm", 99: "thunderstorm" };
     return m[c] || "weather";
   }
-  function applyReading(reading, animate) {
-    S.light = reading.light; S.precip = reading.precip || null;
-    applyTheme();
-    travelTo(reading.clock, animate);
-  }
-  function autoApply(animate, quiet) {
-    var tr = timeReading();
-    var reading = { clock: tr.clock, light: tr.light, precip: null };
-    if (S.weather) {
-      var w = weatherFromCode(S.weather.code);
-      if (w === "rain" || w === "snow") { reading.precip = w; if (tr.light !== "night") reading.light = "over"; }
-      else if (w === "cloud" && tr.light !== "night") reading.light = "over";
-    }
-    applyReading(reading, animate);
-    autoNote = (S.weather ? codeWord(S.weather.code) + ", " : "") + partOfDay(tr.clock);
-    paintChrome();
-    if (!quiet) toast("Matched your sky: " + autoNote);
-  }
   function partOfDay(c) {
     if (c >= 1) return "night";
     if (c < 0.07) return "sunrise";
@@ -1028,6 +1009,20 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     if (c < 0.4) return "morning";
     if (c < 0.62) return "midday";
     return "afternoon";
+  }
+  function autoApply(animate, quiet) {
+    var tr = timeReading(), reading = { clock: tr.clock, light: tr.light, precip: null };
+    if (S.weather) {
+      var w = weatherFromCode(S.weather.code);
+      if (w === "rain" || w === "snow") { reading.precip = w; if (tr.light !== "night") reading.light = "over"; }
+      else if (w === "cloud" && tr.light !== "night") reading.light = "over";
+    }
+    S.light = reading.light; S.precip = reading.precip;
+    applyTheme();
+    travelTo(reading.clock, animate);
+    autoNote = (S.weather ? codeWord(S.weather.code) + ", " : "") + partOfDay(tr.clock);
+    paintChrome();
+    if (!quiet) toast("Matched your sky: " + autoNote);
   }
   function fetchWeather(lat, lon) {
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(2) + "&longitude=" + lon.toFixed(2) +
@@ -1088,8 +1083,8 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     var input = el.querySelector("input"), thumb = el.querySelector(".pick-thumb");
     var pickBtn = el.querySelectorAll("button")[0], rmBtn = el.querySelectorAll("button")[1], warn = el.querySelector(".warn");
     function paint() {
-      if (value) { thumb.innerHTML = '<img alt="" src="' + value + '">'; }
-      else { thumb.textContent = "no photo"; }
+      if (value) thumb.innerHTML = '<img alt="" src="' + value + '">';
+      else thumb.textContent = "no photo";
       pickBtn.textContent = value ? "Change photo" : (label || "Add a photo");
       rmBtn.hidden = !value;
       if (onChange) onChange(value);
@@ -1111,25 +1106,33 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   }
 
   /* ---------------- scene ---------------- */
-  var STARS = [], MOTES = [], DROPS = [], FLAKES = [], LIGHTDOTS = [];
+  var STARS = [], MOTES = [], DROPS = [], FLAKES = [], LIGHTDOTS = [], NOTESPINS = [];
   for (var i = 0; i < 30; i++) STARS.push({ left: 4 + rnd(i, 1) * 92, top: 4 + rnd(i, 2) * 62, delay: rnd(i, 3) * 3.4, size: rnd(i, 4) > 0.78 ? 3 : 2 });
   for (var j = 0; j < 20; j++) MOTES.push({ left: 3 + rnd(j, 7) * 94, top: 10 + rnd(j, 8) * 80, size: 2 + Math.round(rnd(j, 9) * 3), dur: 15 + rnd(j, 10) * 20, delay: -rnd(j, 11) * 22 });
   for (var k = 0; k < 9; k++) DROPS.push({ left: 8 + rnd(k, 13) * 84, delay: -rnd(k, 14) * 4.4, dur: 3.4 + rnd(k, 15) * 2.4 });
   for (var f = 0; f < 16; f++) FLAKES.push({ left: 2 + rnd(f, 17) * 96, size: 3 + Math.round(rnd(f, 18) * 3), delay: -rnd(f, 19) * 9, dur: 6 + rnd(f, 20) * 7 });
   for (var d = 0; d < 13; d++) LIGHTDOTS.push({ left: 4 + d * 7.6, top: 10 + Math.sin(d / 12 * Math.PI) * 30 });
+  NOTESPINS = [
+    { l: 10, t: 14, w: 30, h: 22, c: "#fdf3c4", r: -4 },
+    { l: 48, t: 10, w: 34, h: 24, c: "#d9e8f6", r: 3 },
+    { l: 24, t: 48, w: 40, h: 20, c: "#fbe0e2", r: -2 }
+  ];
 
   var sceneBuilt = false;
   function buildScene() {
     if (sceneBuilt) return;
-    var h = '<div class="wall">' +
+    var h = '<div class="wall"><span class="wallpaper"></span>' +
       '<span class="lightpool l"></span><span class="lightpool r"></span>' +
       '<div class="decor">' +
       '<span class="dc lights"><span class="wire"></span>' +
       LIGHTDOTS.map(function (p) { return '<i style="left:' + p.left + '%;top:' + p.top + 'px"></i>'; }).join("") + '</span>' +
       '<span class="dc curtain l"></span><span class="dc curtain r"></span>' +
-      '<span class="dc pendant a"><span class="cord"></span><span class="cone"></span><span class="cast"></span></span>' +
-      '<span class="dc pendant b"><span class="cord"></span><span class="cone"></span><span class="cast"></span></span>' +
-      '<span class="dc board"></span><span class="dc wainscot"></span>' +
+      '<span class="dc corkboard">' +
+      NOTESPINS.map(function (n) {
+        return '<i style="left:' + n.l + '%;top:' + n.t + '%;width:' + n.w + '%;height:' + n.h + '%;background:' + n.c + ';transform:rotate(' + n.r + 'deg)"></i>';
+      }).join("") + '</span>' +
+      '<span class="dc clock"><span class="h" id="clkH"></span><span class="m" id="clkM"></span></span>' +
+      '<span class="dc mug">\u2615</span>' +
       '<span class="dc shutter l"></span><span class="dc shutter r"></span>' +
       '<span class="dc horseshoe">\u2645</span>' +
       '<span class="dc rivets"></span><span class="dc hatch"></span>' +
@@ -1148,11 +1151,19 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
       DROPS.map(function (dp) { return '<span class="drop" style="left:' + dp.left + '%;animation-delay:' + dp.delay + 's;animation-duration:' + dp.dur + 's"></span>'; }).join("") +
       '</div><div class="precip snow">' +
       FLAKES.map(function (fl) { return '<span class="flake" style="left:' + fl.left + '%;width:' + fl.size + 'px;height:' + fl.size + 'px;animation-delay:' + fl.delay + 's;animation-duration:' + fl.dur + 's"></span>'; }).join("") +
-      '</div><div class="dusk" id="dusk"></div></div>' +
+      '</div><div class="dusk" id="dusk"></div><span class="dc muntin"></span></div>' +
       '<div class="sill"></div><span class="sill-plant">\uD83E\uDEB4</span></div>';
     $("#scene").innerHTML = h;
     sceneBuilt = true;
+    setWallClock();
     paintSky();
+  }
+  function setWallClock() {
+    var hh = $("#clkH"), mm = $("#clkM");
+    if (!hh || !mm) return;
+    var n = new Date(), hAng = ((n.getHours() % 12) + n.getMinutes() / 60) * 30, mAng = n.getMinutes() * 6;
+    hh.style.transform = "rotate(" + hAng + "deg)";
+    mm.style.transform = "rotate(" + mAng + "deg)";
   }
   function buildAmbience() {
     var h = '<span class="beam beam1"></span><span class="beam beam2"></span><span class="beam beam3"></span>';
@@ -1165,17 +1176,13 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
 
   /* ---------------- theme ---------------- */
   function applyTheme() {
-    var cls = "t-" + S.light + " r-" + S.room + (S.precip ? " p-" + S.precip : "");
-    document.getElementById("root").className = cls;
+    document.getElementById("root").className = "t-" + S.light + " r-" + S.room + (S.precip ? " p-" + S.precip : "");
     paintChrome();
   }
   function pickLight(id) {
     var L = lightById(id);
-    S.auto = false;
-    S.light = L.light; S.precip = L.precip;
-    applyTheme();
-    travelTo(L.clock, true);
-    persist();
+    S.auto = false; S.light = L.light; S.precip = L.precip;
+    applyTheme(); travelTo(L.clock, true); persist();
   }
   function activeLightId() {
     if (S.precip) return S.precip;
@@ -1201,10 +1208,8 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     $("#tbarRoom").innerHTML = ROOMS.map(function (r) {
       return '<button class="tbtn" data-room="' + r.id + '" title="' + r.label + '" aria-label="' + r.label + '">' + IC[r.ic] + '</button>';
     }).join("");
-    document.querySelectorAll("[data-light]").forEach(function (b) {
-      b.addEventListener("click", function () { pickLight(b.getAttribute("data-light")); });
-    });
-    document.querySelectorAll("[data-room]").forEach(function (b) {
+    all("[data-light]").forEach(function (b) { b.addEventListener("click", function () { pickLight(b.getAttribute("data-light")); }); });
+    all("[data-room]").forEach(function (b) {
       b.addEventListener("click", function () { S.room = b.getAttribute("data-room"); applyTheme(); persist(); });
     });
     $("[data-auto]").addEventListener("click", function () { runAuto(); });
@@ -1213,9 +1218,7 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     $("#bottomnav").innerHTML = NAV.map(function (n) {
       return '<button class="navbtn" data-view="' + n.id + '"><span class="navicon">' + IC[n.ic] + '</span>' + n.label + '</button>';
     }).join("");
-    document.querySelectorAll("[data-view]").forEach(function (b) {
-      b.addEventListener("click", function () { go({ name: b.getAttribute("data-view") }); });
-    });
+    all("[data-view]").forEach(function (b) { b.addEventListener("click", function () { go({ name: b.getAttribute("data-view") }); }); });
     $("#fab").innerHTML = IC.plus;
     $("#fab").addEventListener("click", function () { openAdd(S.myRoom.shelves[0] && S.myRoom.shelves[0].id); });
     $("#topPortrait").addEventListener("click", function () { go({ name: "myroom" }); });
@@ -1223,12 +1226,12 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   function paintChrome() {
     if (!S) return;
     var act = activeLightId();
-    document.querySelectorAll("[data-light]").forEach(function (b) {
+    all("[data-light]").forEach(function (b) {
       var id = b.getAttribute("data-light");
       var on = id === act || (S.precip && id === S.precip) || (S.light === "night" && id === "night");
       b.classList.toggle("on", !!on);
     });
-    document.querySelectorAll("[data-room]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-room") === S.room); });
+    all("[data-room]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-room") === S.room); });
     var ab = $("[data-auto]");
     if (ab) {
       ab.classList.toggle("on", !!S.auto);
@@ -1236,8 +1239,8 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
       ab.title = autoBusy ? "Checking your sky" : (S.auto && autoNote ? "Matched: " + autoNote : "Match my local time and weather");
     }
     var active = view.name === "room" ? "discover" : view.name;
-    document.querySelectorAll("#topnav [data-view]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === active); });
-    document.querySelectorAll("#bottomnav [data-view]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === active); });
+    all("#topnav [data-view]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === active); });
+    all("#bottomnav [data-view]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-view") === active); });
     var r = S.myRoom;
     $("#topPortrait").innerHTML = '<span class="rc-av" style="width:34px;height:34px"><span style="--pc:' + r.color + '">' +
       (r.img ? '<img alt="" src="' + r.img + '">' : esc(r.avatar)) + '</span></span>';
@@ -1358,7 +1361,7 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   function render() {
     applyTheme();
     var showScene = view.name === "myroom" || view.name === "room";
-    if (showScene) { buildScene(); $("#scene").classList.remove("hidden"); paintSky(); }
+    if (showScene) { buildScene(); $("#scene").classList.remove("hidden"); setWallClock(); paintSky(); }
     else if (sceneBuilt) { $("#scene").classList.add("hidden"); }
 
     var c = $("#content"), h = "";
@@ -1381,7 +1384,7 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     c.innerHTML = h;
     var draft = $("#shelfDraft");
     if (draft) { draft.focus(); draft.addEventListener("keydown", function (e) { if (e.key === "Enter") addShelf(draft.value); }); }
-    Array.prototype.forEach.call(c.querySelectorAll('[data-act="shelf-name"]'), function (inp) {
+    all('[data-act="shelf-name"]', c).forEach(function (inp) {
       inp.addEventListener("change", function () { renameShelf(inp.getAttribute("data-shelf"), inp.value); });
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") inp.blur(); });
     });
@@ -1464,14 +1467,13 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   /* ---------------- sheets ---------------- */
   function openSheet(inner) {
     var overlay = frag('<div class="sheet-overlay"><div class="sheet"><div class="grabber"></div></div></div>');
-    var sheet = overlay.querySelector(".sheet");
-    sheet.appendChild(inner);
+    overlay.querySelector(".sheet").appendChild(inner);
     overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
     function onKey(e) { if (e.key === "Escape") close(); }
     document.addEventListener("keydown", onKey);
     function close() { document.removeEventListener("keydown", onKey); overlay.remove(); }
     $("#sheets").appendChild(overlay);
-    Array.prototype.forEach.call(overlay.querySelectorAll("[data-close]"), function (b) { b.addEventListener("click", close); });
+    all("[data-close]", overlay).forEach(function (b) { b.addEventListener("click", close); });
     return { overlay: overlay, close: close };
   }
   function chipsHTML(entries, selected, attr) {
@@ -1482,10 +1484,10 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   }
   function wireChips(root, attr, initial, onPick) {
     var cur = initial;
-    Array.prototype.forEach.call(root.querySelectorAll("[data-" + attr + "]"), function (b) {
+    all("[data-" + attr + "]", root).forEach(function (b) {
       b.addEventListener("click", function () {
         cur = b.getAttribute("data-" + attr);
-        Array.prototype.forEach.call(root.querySelectorAll("[data-" + attr + "]"), function (x) { x.classList.toggle("sel", x === b); });
+        all("[data-" + attr + "]", root).forEach(function (x) { x.classList.toggle("sel", x === b); });
         if (onPick) onPick(cur);
       });
     });
@@ -1598,7 +1600,7 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
       $("#borrowB", body).addEventListener("click", function () {
         bw.innerHTML = '<div style="margin-top:16px"><div class="pickshelf"><div class="label">Put it on which shelf?</div><div class="chips" id="bshelves"></div></div></div>';
         $("#bshelves", body).innerHTML = S.myRoom.shelves.map(function (x) { return '<button class="chip" type="button" data-bs="' + x.id + '">' + esc(x.name) + '</button>'; }).join("");
-        Array.prototype.forEach.call($("#bshelves", body).querySelectorAll("[data-bs]"), function (b2) {
+        all("[data-bs]", $("#bshelves", body)).forEach(function (b2) {
           b2.addEventListener("click", function () {
             var to = null;
             S.myRoom.shelves.forEach(function (x) { if (x.id === b2.getAttribute("data-bs")) to = x; });
@@ -1700,10 +1702,10 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     $("#p-colors", body).innerHTML = BACKDROPS.map(function (c) {
       return '<button class="swatch' + (c === color ? " sel" : "") + '" type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Backdrop"></button>';
     }).join("");
-    Array.prototype.forEach.call($("#p-colors", body).querySelectorAll("[data-c]"), function (b) {
+    all("[data-c]", $("#p-colors", body)).forEach(function (b) {
       b.addEventListener("click", function () {
         color = b.getAttribute("data-c");
-        Array.prototype.forEach.call($("#p-colors", body).querySelectorAll("[data-c]"), function (x) { x.classList.toggle("sel", x === b); });
+        all("[data-c]", $("#p-colors", body)).forEach(function (x) { x.classList.toggle("sel", x === b); });
         paint();
       });
     });
@@ -1733,19 +1735,20 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
   /* ---------------- boot ---------------- */
   buildAmbience();
   store.get().then(function (saved) {
-    var base = defaultState();
-    S = base;
+    S = defaultState();
     if (saved) {
       if (saved.myRoom) S.myRoom = saved.myRoom;
       if (saved.admired) S.admired = saved.admired;
       if (saved.notes) S.notes = saved.notes;
       if (saved.follows) S.follows = saved.follows;
       if (saved.activity) S.activity = saved.activity;
-      if (saved.room) S.room = saved.room;
       if (saved.coords) S.coords = saved.coords;
       S.auto = !!saved.auto;
+      /* rooms: cafe was retired, its slot is now work */
+      if (saved.room === "cafe") S.room = "work";
+      else if (saved.room && ROOM_IDS.indexOf(saved.room) >= 0) S.room = saved.room;
       if (saved.light) { S.light = saved.light; S.precip = saved.precip || null; }
-      else if (saved.theme) { /* migrate v6 */
+      else if (saved.theme) {
         var m = { day: ["day", null], golden: ["golden", null], rain: ["over", "rain"], night: ["night", null] }[saved.theme];
         if (m) { S.light = m[0]; S.precip = m[1]; }
       }
@@ -1753,24 +1756,22 @@ button:focus-visible,.input:focus-visible,.textarea:focus-visible,.item:focus-vi
     buildChrome();
     var tr = timeReading();
     if (!saved) { S.light = tr.light; S.precip = null; setClock(tr.clock); }
-    else if (S.auto) { setClock(tr.clock); }
-    else {
-      var same = (S.light === tr.light && !S.precip);
-      setClock(same ? tr.clock : lightById(activeLightId()).clock);
-    }
+    else if (S.auto) setClock(tr.clock);
+    else setClock((S.light === tr.light && !S.precip) ? tr.clock : lightById(activeLightId()).clock);
     render();
     if (S.auto) autoApply(false, true);
 
-    /* keep an auto room honest while the page stays open */
     setInterval(function () {
+      setWallClock();
       if (!S.auto) return;
       var stale = !S.weather || (Date.now() - S.weather.at > 1800000);
       if (stale && S.coords) {
         fetchWeather(S.coords.lat, S.coords.lon).then(function (w) { S.weather = w; autoApply(true, true); persist(); }).catch(function () { autoApply(true, true); });
       } else autoApply(true, true);
     }, 600000);
+    setInterval(setWallClock, 60000);
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && S.auto) autoApply(true, true);
+      if (!document.hidden) { setWallClock(); if (S.auto) autoApply(true, true); }
     });
   }).catch(function () { S = defaultState(); buildChrome(); setClock(timeReading().clock); render(); });
 })();
